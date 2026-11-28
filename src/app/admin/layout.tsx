@@ -1,3 +1,4 @@
+import { AdminCollectionEditor } from '@/components/CollectionEditor'
 import CmsLayout from '@/components/CmsLayout'
 import { PublicBookmarkController, PublicTagController } from '@/controllers'
 import UserController from '@/controllers/User.controller'
@@ -34,7 +35,9 @@ export default async function AdminLayout(props: PropsWithChildren) {
 
   return (
     <AdminProvider tags={tags} totalBookmarks={total} totalUsers={totalUsers}>
-      <CmsLayout mode="admin">{props.children}</CmsLayout>
+      <AdminCollectionEditor>
+        <CmsLayout mode="admin">{props.children}</CmsLayout>
+      </AdminCollectionEditor>
     </AdminProvider>
   )
 }

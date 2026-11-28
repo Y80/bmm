@@ -1,9 +1,11 @@
+import ReButton from '@/components/re-export/ReButton'
 import { usePageUtil } from '@/hooks'
 import { Assets, PageRoutes } from '@cfg'
 import { Image, Link } from '@heroui/react'
 
 interface Props {
   target: 'bookmark' | 'tag'
+  onCreate: () => void
 }
 
 export default function EmptyListPlaceholder(props: Props) {
@@ -15,13 +17,10 @@ export default function EmptyListPlaceholder(props: Props) {
       <Image isBlurred src={Assets.BOX_EMPTY_PNG} width={120} height={120} alt="empty" />
       <div className="mt-12 text-sm">
         暂无内容，立即
-        <Link
-          size="sm"
-          className="group cursor-pointer"
-          href={isTag ? space.tagSlug('new') : space.bookmarkSlug('new')}
-        >
-          &nbsp;新建{isTag ? '标签' : '书签'}
-        </Link>
+        &nbsp;
+        <ReButton size="sm" buttonType="link" onPress={props.onCreate}>
+          新建{isTag ? '标签' : '书签'}
+        </ReButton>
         &nbsp;或&nbsp;
         <Link size="sm" className="group cursor-pointer" href={space.UPLOAD}>
           导入浏览器书签

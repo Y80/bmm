@@ -1,10 +1,8 @@
-import { Metadata } from 'next'
-import ClientPage from './ClientPage'
+import { collectionEditorHref } from '@/components/CollectionEditor/route'
+import { PageRoutes } from '@cfg'
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = {
-  title: '编辑标签',
-}
-
-export default function Page() {
-  return <ClientPage />
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  redirect(collectionEditorHref(PageRoutes.User.tagSlug('list'), slug))
 }

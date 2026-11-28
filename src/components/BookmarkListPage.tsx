@@ -19,6 +19,7 @@ import {
   actUpdateUserBookmark,
 } from '@/actions'
 import ClientIcon from '@/components/ClientIcon'
+import { useListCollectionEditor } from '@/components/CollectionEditor'
 import EmptyListPlaceholder from '@/components/EmptyListPlaceholder'
 import Favicon from '@/components/Favicon'
 import ListPageLayout from '@/components/ListPageLayout'
@@ -30,7 +31,7 @@ import type { CheckHostsTaskValue } from '@/controllers'
 import { findManyBookmarksSchema } from '@/controllers/schemas'
 import { usePageUtil } from '@/hooks'
 import { runAction } from '@/utils/client'
-import { IconNames, PageRoutes } from '@cfg'
+import { IconNames } from '@cfg'
 import {
   addToast,
   Button,
@@ -184,6 +185,15 @@ export default function BookmarkListPage(props: BookmarkListPageProps) {
     }
   )
 
+  const openEditor = useListCollectionEditor({
+    kind: 'bookmark',
+    query: searchParams.get('editor'),
+    onSaved: () => {
+      dataRef.current.loadingMutable = false
+      refresh()
+    },
+  })
+
   const { run: refreshCheckHostsTask } = useRequest(
     async () => {
       const action = isUserSpace
@@ -319,14 +329,6 @@ export default function BookmarkListPage(props: BookmarkListPageProps) {
     runAction(action({ id: item.id, isPinned })).then(refresh)
   }
 
-  function toNewBookmarkPage() {
-    router.push((isUserSpace ? PageRoutes.User : PageRoutes.Admin).bookmarkSlug('new'))
-  }
-
-  function toEditPage(item: SelectBookmark) {
-    router.push((isUserSpace ? PageRoutes.User : PageRoutes.Admin).bookmarkSlug(item.id))
-  }
-
   async function onCheckHost(item: SelectBookmark) {
     const action = isUserSpace ? actCheckUserBookmarkHost : actCheckPublicBookmarkHost
     setState({ checkingId: item.id })
@@ -452,7 +454,8 @@ export default function BookmarkListPage(props: BookmarkListPageProps) {
             color="primary"
             size="sm"
             startContent={<span className={IconNames.Tabler.PLUS} />}
-            onPress={toNewBookmarkPage}
+            data-collection-editor-primary
+            onPress={(event) => openEditor('new', event.target)}
           >
             新建书签
           </Button>
@@ -666,7 +669,9 @@ export default function BookmarkListPage(props: BookmarkListPageProps) {
               items={state.loading ? [] : bookmarks}
               isLoading={state.loading}
               loadingContent={<Spinner className="mt-12" label="Loading..." />}
-              emptyContent={<EmptyListPlaceholder target="bookmark" />}
+              emptyContent={
+                <EmptyListPlaceholder target="bookmark" onCreate={() => openEditor('new')} />
+              }
             >
               {(item) => {
                 return (
@@ -750,7 +755,8 @@ export default function BookmarkListPage(props: BookmarkListPageProps) {
                           color="warning"
                           tooltip="编辑书签"
                           aria-label={`编辑书签 ${item.name}`}
-                          onPress={() => toEditPage(item)}
+                          data-collection-editor-trigger={item.id}
+                          onPress={(event) => openEditor(item.id, event.target)}
                         >
                           <span className={IconNames.Tabler.EDIT} />
                         </ReButton>

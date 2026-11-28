@@ -1,9 +1,8 @@
-import ClientPage from './ClientPage'
+import { collectionEditorHref } from '@/components/CollectionEditor/route'
+import { PageRoutes } from '@cfg'
+import { redirect } from 'next/navigation'
 
-export const metadata = {
-  title: '编辑书签',
-}
-
-export default function BookmarkSlug() {
-  return <ClientPage />
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  redirect(collectionEditorHref(PageRoutes.User.bookmarkSlug('list'), slug))
 }

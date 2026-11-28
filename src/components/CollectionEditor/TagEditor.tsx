@@ -1,71 +1,74 @@
 'use client'
 
+import { actInsertPublicTag, actInsertUserTag, actUpdatePublicTag, actUpdateUserTag } from '@/actions'
 import AiAnalyzeRelatedTagButton from '@/components/AiAnalyzeRelatedTagButton'
 import ColorPicker from '@/components/ColorPicker'
 import IconPicker from '@/components/IconPicker'
-import SlugPageLayout from '@/components/SlugPageLayout'
 import TagSelect from '@/components/TagSelect'
 import ReInput from '@/components/re-export/ReInput'
 import ReTooltip from '@/components/re-export/ReTooltip'
 import { SelectedIcon } from '@/components/IconPicker'
 import { SelectPublicTag } from '@/controllers/PublicTag.controller'
-import useSlug from '@/hooks/useSlug'
 import { AnalyzeRelatedTagsResult } from '@/lib/ai/types'
 import { FieldConstraints, IconNames } from '@cfg'
-import { Accordion, AccordionItem, addToast, cn, Switch } from '@heroui/react'
+import { Accordion, AccordionItem, cn, Switch } from '@heroui/react'
 import { Icon } from '@iconify/react'
 import { useSetState } from 'ahooks'
-import { useEffect } from 'react'
+import { runAction } from '@/utils/client'
+import EditorForm from './EditorForm'
 
 type Tag = Pick<SelectPublicTag, 'name' | 'color' | 'icon' | 'isMain' | 'relatedTagIds'>
 
-export type TagSlugPageProps = {
-  tags: SelectPublicTag[]
-  save: (tag: Tag) => Promise<any>
+interface Props {
+  id?: TagId
+  scope: 'admin' | 'user'
+  tags: SelectTag[]
+  onSaved: (created?: SelectTag) => Promise<void>
 }
 
-export default function TagSlugPage(props: TagSlugPageProps) {
-  const [tag, setTag] = useSetState<Tag>({
-    name: '',
-    color: '',
-    icon: '',
-    isMain: true,
-    relatedTagIds: [],
-  })
+export default function TagEditor(props: Props) {
+  const { id, scope } = props
+  const initialTag = props.tags.find((tag) => tag.id === id)
+  const [tag, setTag] = useSetState<Tag>(() => ({
+    name: initialTag?.name ?? '',
+    color: initialTag?.color ?? '',
+    icon: initialTag?.icon ?? '',
+    isMain: initialTag ? initialTag.isMain : true,
+    relatedTagIds: initialTag?.relatedTagIds ?? [],
+  }))
   const [state, setState] = useSetState({
+    invalidName: false,
     isOpenIconPicker: false,
     isOpenColorPicker: false,
     selectedIcon: null as null | SelectedIcon,
-    selectedTags: [] as number[],
-    isSaving: false,
   })
-  const slug = useSlug()
 
-  useEffect(() => {
-    if (slug.number === null) return
-    const foundTag = props.tags.find((t) => t.id === slug.number)
-    if (foundTag) {
-      setTag({ ...foundTag })
-    }
-  }, [setTag, slug.number, props.tags])
-
-  function openIconPicker(e: any) {
-    e.target.blur()
+  function openIconPicker() {
     setState({ isOpenIconPicker: true })
   }
 
-  function openColorPicker(e: any) {
-    e.target.blur()
+  function openColorPicker() {
     setState({ isOpenColorPicker: true })
   }
 
   async function onSave() {
-    if (!tag.name) {
-      addToast({ title: '请输入「名称」', color: 'warning' })
+    if (!tag.name.trim()) {
+      setState({ invalidName: true })
       return
     }
-    setState({ isSaving: true })
-    await props.save(tag).finally(() => setState({ isSaving: false }))
+    if (id === undefined) {
+      const action = scope === 'admin' ? actInsertPublicTag : actInsertUserTag
+      const result = await runAction(action(tag), { errToast: { hidden: true } })
+      if (!result.ok) return result.message
+      await props.onSaved({ ...result.data, relatedTagIds: tag.relatedTagIds ?? [] })
+      return
+    }
+    const action = scope === 'admin' ? actUpdatePublicTag : actUpdateUserTag
+    const result = await runAction(action({ ...tag, id }), {
+      errToast: { hidden: true },
+    })
+    if (!result.ok) return result.message
+    await props.onSaved()
   }
 
   function onSelectIcon(icon: SelectedIcon) {
@@ -102,37 +105,60 @@ export default function TagSlugPage(props: TagSlugPageProps) {
       icon,
       relatedTagIds: relatedTags.reduce((acc: number[], tagName) => {
         const foundTag = props.tags.find(({ name }) => name === tagName)
-        if (!foundTag?.id || foundTag.id === slug.number || acc.includes(foundTag.id)) return acc
+        if (!foundTag?.id || foundTag.id === id || acc.includes(foundTag.id)) return acc
         acc.push(foundTag.id)
         return acc
       }, []),
     })
   }
 
+  if (id !== undefined && !initialTag) {
+    return (
+      <EditorForm>
+        <p role="alert" className="text-danger">标签不存在</p>
+      </EditorForm>
+    )
+  }
+
   return (
-    <SlugPageLayout
-      isSaving={state.isSaving}
-      onSave={onSave}
-      title={slug.number === null ? '新建标签' : '编辑标签'}
-    >
+    <EditorForm onSave={onSave}>
       <ReInput
         label="名称"
         isRequired
         maxLength={FieldConstraints.MaxLen.TAG_NAME}
         value={tag.name}
-        onValueChange={(name) => setTag({ name })}
+        isInvalid={state.invalidName}
+        errorMessage={state.invalidName ? '请输入名称' : undefined}
+        onValueChange={(name) => {
+          setTag({ name })
+          setState({ invalidName: false })
+        }}
         endContent={<AiAnalyzeRelatedTagButton tagName={tag.name} onOk={onReceiveRelatedTags} />}
       />
       <ReInput
         label="图标"
-        onFocus={openIconPicker}
+        isReadOnly
+        onClick={openIconPicker}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            openIconPicker()
+          }
+        }}
         value={tag.icon || ''}
         endContent={renderIcon()}
       />
       <ReInput
         label="主题色"
         value={tag.color || ''}
-        onFocus={openColorPicker}
+        isReadOnly
+        onClick={openColorPicker}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            openColorPicker()
+          }
+        }}
         endContent={
           tag.color && (
             <div
@@ -169,7 +195,7 @@ export default function TagSlugPage(props: TagSlugPageProps) {
               <TagSelect
                 tags={props.tags}
                 value={tag.relatedTagIds}
-                excludeTagIds={slug.number ? [slug.number] : undefined}
+                excludeTagIds={id ? [id] : undefined}
                 onChange={(value) => setTag({ relatedTagIds: value })}
               />
             </div>
@@ -187,6 +213,6 @@ export default function TagSlugPage(props: TagSlugPageProps) {
         onClose={() => setState({ isOpenColorPicker: false })}
         onSelect={(color) => setTag({ color })}
       />
-    </SlugPageLayout>
+    </EditorForm>
   )
 }

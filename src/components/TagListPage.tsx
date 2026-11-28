@@ -2,6 +2,7 @@
 
 import type { ActionResult } from '@/actions/make-action'
 import ClientIcon from '@/components/ClientIcon'
+import { useListCollectionEditor } from '@/components/CollectionEditor'
 import ColorPicker from '@/components/ColorPicker'
 import EmptyListPlaceholder from '@/components/EmptyListPlaceholder'
 import ListPageLayout from '@/components/ListPageLayout'
@@ -11,9 +12,8 @@ import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
 import { PaginationControls } from '@/components/ui'
 import { findManyTagsSchema } from '@/controllers/schemas'
-import { usePageUtil } from '@/hooks'
 import { runAction } from '@/utils/client'
-import { IconNames, PageRoutes } from '@cfg'
+import { IconNames } from '@cfg'
 import {
   cn,
   Selection,
@@ -28,7 +28,7 @@ import {
 } from '@heroui/react'
 import { useDebounceFn, useRequest, useSetState, useUpdateEffect } from 'ahooks'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
 const DEFAULT_PAGE_SIZE = 20
@@ -59,7 +59,6 @@ export default function TagListPage(props: TagListPageProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const isAdminSpace = usePageUtil().isAdminSpace
   const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set())
   const [colorPicker, setColorPicker] = useSetState({
     isOpen: false,
@@ -77,6 +76,7 @@ export default function TagListPage(props: TagListPageProps) {
     },
   })
 
+  const refreshInPlace = useRef(false)
   const { refresh, data: tags = [] } = useRequest(
     async () => {
       const input = findManyTagsSchema.parse({
@@ -84,7 +84,8 @@ export default function TagListPage(props: TagListPageProps) {
         page: state.pager.page,
         keyword: state.keyword || undefined,
       })
-      setState({ loading: true })
+      if (!refreshInPlace.current) setState({ loading: true })
+      refreshInPlace.current = false
       const res = await runAction(props.findTags(input))
       setState({ loading: false })
       if (!res.ok) return []
@@ -102,6 +103,15 @@ export default function TagListPage(props: TagListPageProps) {
       refreshDeps: [state.keyword, state.pageSize, state.pager.page],
     }
   )
+
+  const openEditor = useListCollectionEditor({
+    kind: 'tag',
+    query: searchParams.get('editor'),
+    onSaved: () => {
+      refreshInPlace.current = true
+      refresh()
+    },
+  })
 
   useUpdateEffect(() => {
     const payload: Record<string, string> = { page: state.pager.page.toString() }
@@ -167,10 +177,6 @@ export default function TagListPage(props: TagListPageProps) {
     setState({ pageSize, pager: { ...state.pager, page: 1 } })
   }
 
-  function toNewTagPage() {
-    router.push((isAdminSpace ? PageRoutes.Admin : PageRoutes.User).tagSlug('new'))
-  }
-
   return (
     <ListPageLayout
       title="标签列表"
@@ -180,7 +186,8 @@ export default function TagListPage(props: TagListPageProps) {
           color="primary"
           size="sm"
           startContent={<span className={IconNames.Tabler.PLUS} />}
-          onPress={toNewTagPage}
+          data-collection-editor-primary
+          onPress={(event) => openEditor('new', event.target)}
         >
           新建标签
         </ReButton>
@@ -261,7 +268,7 @@ export default function TagListPage(props: TagListPageProps) {
             items={state.loading ? [] : tags}
             isLoading={state.loading}
             loadingContent={<Spinner className="mt-12" label="Loading..." />}
-            emptyContent={<EmptyListPlaceholder target="tag" />}
+            emptyContent={<EmptyListPlaceholder target="tag" onCreate={() => openEditor('new')} />}
           >
             {(tag: SelectTag) => (
               <TableRow key={tag.id}>
@@ -326,11 +333,8 @@ export default function TagListPage(props: TagListPageProps) {
                       color="warning"
                       tooltip="编辑标签"
                       aria-label={`编辑标签 ${tag.name}`}
-                      onPress={() =>
-                        router.push(
-                          (isAdminSpace ? PageRoutes.Admin : PageRoutes.User).tagSlug(tag.id)
-                        )
-                      }
+                      data-collection-editor-trigger={tag.id}
+                      onPress={(event) => openEditor(tag.id, event.target)}
                     >
                       <span className={IconNames.Tabler.EDIT} />
                     </ReButton>

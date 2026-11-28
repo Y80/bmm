@@ -1,3 +1,4 @@
+import { UserCollectionEditor } from '@/components/CollectionEditor'
 import { UserBookmarkController, UserTagController } from '@/controllers'
 import { auth } from '@/lib/auth'
 import { PageRoutes } from '@cfg'
@@ -30,9 +31,11 @@ export default async function UserLayout(props: PropsWithChildren) {
 
   return (
     <UserContextProvider tags={tags} totalBookmarks={totalBookmarks}>
-      <UserLayoutShell tags={tags} totalBookmarks={totalBookmarks}>
-        {props.children}
-      </UserLayoutShell>
+      <UserCollectionEditor>
+        <UserLayoutShell>
+          {props.children}
+        </UserLayoutShell>
+      </UserCollectionEditor>
     </UserContextProvider>
   )
 }

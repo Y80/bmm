@@ -8,6 +8,7 @@ import Link from 'next/link'
 
 import { actGetAiProvidersConfig } from '@/actions'
 import ClientIcon from '@/components/ClientIcon'
+import { useCollectionEditor } from '@/components/CollectionEditor'
 import { NumberTicker } from '@/components/ui/NumberTicker'
 import ReButton from '@/components/re-export/ReButton'
 import { runAction } from '@/utils/client'
@@ -26,6 +27,7 @@ interface CmsHomePageProps {
 
 export default function CmsHomePage(props: CmsHomePageProps) {
   const { scope, userName, tags, totalBookmarks, totalUsers = 0, hiddenStats = [] } = props
+  const openEditor = useCollectionEditor()
   const now = dayjs().locale('zh-cn')
   const routes = scope === 'admin' ? PageRoutes.Admin : PageRoutes.User
   const isAdmin = scope === 'admin'
@@ -194,7 +196,7 @@ export default function CmsHomePage(props: CmsHomePageProps) {
 
               <div className="flex flex-wrap gap-3">
                 <ReButton
-                  href={routes.bookmarkSlug('new')}
+                  onPress={() => openEditor('bookmark', 'new')}
                   className="bg-foreground text-background px-5 dark:bg-white dark:text-black"
                   startContent={<span className={cn(IconNames.Tabler.PLUS, 'text-base')} />}
                 >
@@ -380,10 +382,11 @@ export default function CmsHomePage(props: CmsHomePageProps) {
               <div className="mt-4 flex flex-wrap gap-2">
                 {missingIconPreview.length ? (
                   missingIconPreview.map((tag) => (
-                    <Link
+                    <button
+                      type="button"
                       key={tag.id}
-                      href={routes.tagSlug(tag.id)}
-                      className="border-divider/70 bg-default-50/85 text-foreground dark:bg-default-100/5 inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-[background-color,border-color,color] outline-none hover:border-amber-500/20 hover:bg-amber-400/10 focus-visible:ring-2 focus-visible:ring-amber-400/30 dark:hover:bg-amber-400/10"
+                      onClick={() => openEditor('tag', tag.id)}
+                      className="border-divider/70 bg-default-50/85 text-foreground dark:bg-default-100/5 inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-[background-color,border-color,color] outline-none hover:border-amber-500/20 hover:bg-amber-400/10 focus-visible:ring-2 focus-visible:ring-amber-400/30 dark:hover:bg-amber-400/10"
                     >
                       <span
                         className={cn(IconNames.Tabler.PHOTO_OFF, 'text-default-400 text-sm')}
@@ -394,7 +397,7 @@ export default function CmsHomePage(props: CmsHomePageProps) {
                           主
                         </span>
                       )}
-                    </Link>
+                    </button>
                   ))
                 ) : (
                   <div className="text-default-500 text-sm">所有标签都已经配置图标。</div>
@@ -429,10 +432,11 @@ export default function CmsHomePage(props: CmsHomePageProps) {
               <div className="flex flex-wrap gap-2">
                 {tagsWithVisuals.length ? (
                   tagsWithVisuals.map((tag) => (
-                    <Link
+                    <button
+                      type="button"
                       key={tag.id}
-                      href={routes.tagSlug(tag.id)}
-                      className="border-divider/70 bg-default-50/80 text-foreground hover:border-foreground/10 hover:bg-default-100 focus-visible:ring-foreground/30 active:border-foreground/15 active:bg-foreground active:text-background dark:bg-default-100/5 dark:hover:bg-default-100/10 inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-2.5 text-xs font-medium transition-[background-color,border-color,color,transform,box-shadow] outline-none hover:-translate-y-px hover:shadow-sm hover:shadow-black/5 focus-visible:ring-2 active:translate-y-0 active:scale-[0.98] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] dark:hover:shadow-black/10 dark:active:bg-white/14"
+                      onClick={() => openEditor('tag', tag.id)}
+                      className="border-divider/70 bg-default-50/80 text-foreground hover:border-foreground/10 hover:bg-default-100 focus-visible:ring-foreground/30 active:border-foreground/15 active:bg-foreground active:text-background dark:bg-default-100/5 dark:hover:bg-default-100/10 inline-flex h-9 max-w-full cursor-pointer items-center gap-2 rounded-full border px-2.5 text-xs font-medium transition-[background-color,border-color,color,transform,box-shadow] outline-none hover:-translate-y-px hover:shadow-sm hover:shadow-black/5 focus-visible:ring-2 active:translate-y-0 active:scale-[0.98] active:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] dark:hover:shadow-black/10 dark:active:bg-white/14"
                     >
                       <span className="bg-background/80 dark:bg-default-100/10 flex size-6 shrink-0 items-center justify-center rounded-full">
                         <ClientIcon
@@ -447,7 +451,7 @@ export default function CmsHomePage(props: CmsHomePageProps) {
                         />
                       )}
                       <span className="max-w-24 truncate">{tag.name}</span>
-                    </Link>
+                    </button>
                   ))
                 ) : (
                   <div className="text-default-500 text-sm">暂时没有配置图标或颜色的标签。</div>

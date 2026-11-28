@@ -1,3 +1,4 @@
+import CreateButton from '@/components/CollectionEditor/CreateButton'
 import { ReButton } from '@/components/re-export'
 import { auth } from '@/lib/auth'
 import { IconNames, PageRoutes } from '@cfg'
@@ -31,29 +32,20 @@ export default async function Page() {
         <div className="min-w-0">
           <h2 className="text-foreground mb-4 text-base font-medium">开始一次收藏</h2>
           <div className="flex flex-col gap-3">
-            <ReButton
-              href={PageRoutes.User.bookmarkSlug('new')}
+            <CreateButton
+              kind="bookmark"
               color="primary"
               className="h-14 w-full justify-start gap-3 px-5 text-base"
-              startContent={
-                <span className={cn(IconNames.Tabler.PLUS, 'text-xl')} aria-hidden="true" />
-              }
             >
               新建书签
-            </ReButton>
-            <ReButton
-              href={PageRoutes.User.tagSlug('new')}
+            </CreateButton>
+            <CreateButton
+              kind="tag"
               variant="bordered"
               className="border-divider bg-content1/40 h-12 w-full justify-start gap-3 px-5 text-base"
-              startContent={
-                <span
-                  className={cn(IconNames.Tabler.TAG, 'text-default-500 text-xl')}
-                  aria-hidden="true"
-                />
-              }
             >
               新建标签
-            </ReButton>
+            </CreateButton>
           </div>
           <nav aria-label="管理收藏" className="mt-3 flex flex-wrap gap-x-4">
             <ReButton

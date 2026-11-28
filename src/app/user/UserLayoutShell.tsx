@@ -2,14 +2,10 @@
 
 import CmsLayoutShell from '@/components/CmsLayoutShell'
 import { PublicAndUserNavbar } from '@/components/PublicAndUserNavBar'
-import { PageRoutes, USER_CMS_NAV_LINKS } from '@cfg'
+import { PageRoutes } from '@cfg'
 import { usePathname } from 'next/navigation'
-import { PropsWithChildren } from 'react'
-
-interface UserLayoutShellProps extends PropsWithChildren {
-  tags: SelectTag[]
-  totalBookmarks: number
-}
+import type { PropsWithChildren } from 'react'
+import { useUserContext } from './ctx'
 
 function isUserCmsPath(pathname: string) {
   if (pathname === PageRoutes.User.INDEX) return true
@@ -32,18 +28,19 @@ function isUserCmsPath(pathname: string) {
  * - CMS 路径：显示侧边栏导航（使用 CmsLayoutShell）
  * - 非 CMS 路径：显示顶部导航栏（PublicAndUserNavbar）
  */
-export default function UserLayoutShell(props: UserLayoutShellProps) {
+export default function UserLayoutShell({ children }: PropsWithChildren) {
+  const { tags, totalBookmarks } = useUserContext()
   const pathname = usePathname()
   const showCmsLayout = isUserCmsPath(pathname)
 
   if (showCmsLayout) {
-    return <CmsLayoutShell>{props.children}</CmsLayoutShell>
+    return <CmsLayoutShell>{children}</CmsLayoutShell>
   }
 
   return (
     <>
-      <PublicAndUserNavbar tags={props.tags} totalBookmarks={props.totalBookmarks} />
-      <div className="h-screen pt-16">{props.children}</div>
+      <PublicAndUserNavbar tags={tags} totalBookmarks={totalBookmarks} />
+      <div className="h-screen pt-16">{children}</div>
     </>
   )
 }

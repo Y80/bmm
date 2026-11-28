@@ -1,5 +1,6 @@
 'use client'
 
+import { collectionEditorHref } from '@/components/CollectionEditor/route'
 import { ReButton } from '@/components/re-export'
 import { Assets, IconNames, PageRoutes } from '@cfg'
 import { cn, Link } from '@heroui/react'
@@ -22,7 +23,7 @@ export default function Page() {
       )}
       {session.status === 'authenticated' ? (
         <>
-          <ReButton color="primary" href={PageRoutes.User.bookmarkSlug('new')}>
+          <ReButton color="primary" href={collectionEditorHref(PageRoutes.User.bookmarkSlug('list'), 'new')}>
             新建个人书签
           </ReButton>
           <span hidden={!session.data.user.isAdmin}>

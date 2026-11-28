@@ -91,12 +91,15 @@ export default function TagSelect(props: Props) {
           value={mergedValue}
           virtual={false}
           dropdownClassName={style.rcSelectDropdown}
+          getPopupContainer={(trigger: HTMLElement) =>
+            trigger.closest<HTMLElement>('[role="dialog"]') ?? document.body
+          }
           onChange={onValueChange}
           onDropdownVisibleChange={setOpen.run}
           filterOption={(input, opt) => {
             return testTagNameOrPinyin(input, { name: opt?.label, pinyin: opt?.pinyin })
           }}
-          dropdownRender={(menu) => <ScrollShadow className="h-[300px]">{menu}</ScrollShadow>}
+          dropdownRender={(menu) => <ScrollShadow className="max-h-[min(300px,40dvh)]">{menu}</ScrollShadow>}
           notFoundContent={<div className="mt-20">暂无内容</div>}
           optionRender={(opt) => (
             <div className="text-foreground-800 flex-items-center gap-2">
