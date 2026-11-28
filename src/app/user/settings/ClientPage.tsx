@@ -1,15 +1,14 @@
 'use client'
 
 import { actUpdateUserProfile } from '@/actions'
-import AdminPageTitle from '@/components/AdminPageTitle'
 import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
 import { zodSchemas } from '@/lib/zod'
 import { robustUrl } from '@/utils'
 import { runAction } from '@/utils/client'
-import { FieldConstraints, IconNames } from '@cfg'
+import { FieldConstraints } from '@cfg'
 import { Avatar, Card, CardBody, Form, FormProps, cn } from '@heroui/react'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { FormEvent, useState, useTransition } from 'react'
 
@@ -22,7 +21,6 @@ type Props = {
 }
 
 export default function ClientPage(props: Props) {
-  const pathname = usePathname()
   const router = useRouter()
   const session = useSession()
   const [isRefreshing, startTransition] = useTransition()
@@ -71,7 +69,11 @@ export default function ClientPage(props: Props) {
   return (
     <div className="relative mx-auto flex h-full w-full max-w-5xl items-start px-0 sm:px-6">
       <div className="mx-auto w-full max-w-4xl space-y-5">
-        <AdminPageTitle title="个人资料" pathname={pathname} icon={IconNames.Tabler.USER} />
+        <Card shadow="none" className="border-divider/60 bg-content1 border">
+          <CardBody className="px-5 py-3 sm:px-6 sm:py-4">
+            <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">个人资料</h1>
+          </CardBody>
+        </Card>
 
         <Card
           shadow="none"

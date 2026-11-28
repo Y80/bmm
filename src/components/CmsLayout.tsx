@@ -41,8 +41,20 @@ export default function CmsLayout(props: CmsLayoutProps) {
           mode={mode}
           brandTitle={mode === 'admin' ? '网站内容管理' : undefined}
         />
-        <main className={cn('xs:pt-4 min-w-0 flex-1 px-4 pt-20 pb-4', mode === 'admin' && 'xs:pl-0')}>
-          <div className={cn('w-full', mode === 'admin' && 'mx-auto max-w-7xl')}>{children}</div>
+        <main className={cn(
+          'xs:pt-4 min-w-0 flex-1 px-4 pt-20 pb-4',
+          mode === 'admin'
+            ? 'xs:pl-0'
+            : 'has-[[data-bookmark-space]]:flex has-[[data-bookmark-space]]:h-dvh has-[[data-bookmark-space]]:flex-col'
+        )}>
+          <div className={cn(
+            'w-full',
+            mode === 'admin'
+              ? 'mx-auto max-w-7xl'
+              : 'has-[[data-bookmark-space]]:flex has-[[data-bookmark-space]]:min-h-0 has-[[data-bookmark-space]]:flex-1 has-[[data-bookmark-space]]:flex-col'
+          )}>
+            {children}
+          </div>
         </main>
       </div>
     </div>

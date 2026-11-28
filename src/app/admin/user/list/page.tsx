@@ -2,7 +2,6 @@
 
 import { actDeleteUser, actFindUsers } from '@/actions'
 import { AdminSurfaceCard } from '@/components/AdminPageShell'
-import AdminPageTitle from '@/components/AdminPageTitle'
 import MyModal from '@/components/MyModal'
 import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
@@ -13,6 +12,8 @@ import { IconNames } from '@cfg'
 import {
   Avatar,
   Button,
+  Card,
+  CardBody,
   Chip,
   Dropdown,
   DropdownItem,
@@ -133,7 +134,11 @@ export default function Page() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <AdminPageTitle title="用户列表" pathname="/admin/user/list" />
+      <Card shadow="none" className="border-divider/60 bg-content1 border">
+        <CardBody className="px-5 py-3 sm:px-6 sm:py-4">
+          <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">用户列表</h1>
+        </CardBody>
+      </Card>
 
       <AdminSurfaceCard bodyClassName="p-4 sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

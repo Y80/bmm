@@ -4,6 +4,7 @@ import { actFindPublicBookmarks, actFindUserBookmarks } from '@/actions'
 import { findManyBookmarksSchema } from '@/controllers/schemas'
 import { useIsClient, usePageUtil } from '@/hooks'
 import { runAction } from '@/utils/client'
+import { getUserBookmarkSpaceFilters } from '@/utils/userBookmarkSpace'
 import { DEFAULT_BOOKMARK_PAGESIZE, DEFAULT_PUBLIC_TAG_PAGESIZE, PageRoutes } from '@cfg'
 import { Spinner } from '@heroui/react'
 import { useRequest, useSetState } from 'ahooks'
@@ -27,10 +28,10 @@ export default function LoadMore(props: Props) {
   const searchParams = useSearchParams()
   const isClient = useIsClient()
   const pageUtil = usePageUtil()
-  const routes = pageUtil.isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const browseIndex = pageUtil.isUserSpace ? PageRoutes.User.SPACE : PageRoutes.Public.INDEX
-  const enabled = isClient &&
-    (pathname === browseIndex || pathname === routes.SEARCH || pathname.startsWith(routes.tags()))
+  const isPublicTagPage = pathname.startsWith(PageRoutes.Public.tags())
+  const enabled = isClient && (pageUtil.isUserSpace
+    ? pathname === PageRoutes.User.SPACE
+    : pathname === PageRoutes.Public.INDEX || pathname === PageRoutes.Public.SEARCH || isPublicTagPage)
   const [state, setState] = useSetState({
     page: 2, // page=1 的数据在 RSC 中获取
     hasMore: true,
@@ -42,18 +43,16 @@ export default function LoadMore(props: Props) {
       props.onChange([], false)
       return
     }
-    const tagNames =
-      pathname.startsWith(routes.tags()) && params.slug
-        ? decodeURIComponent(params.slug).split('+')
-        : undefined
-    const keyword = searchParams.get('keyword') || undefined
+    const filters = pageUtil.isUserSpace
+      ? getUserBookmarkSpaceFilters({ keyword: searchParams.getAll('keyword'), tag: searchParams.getAll('tag') })
+      : {
+          keyword: searchParams.get('keyword') || undefined,
+          tagNames: isPublicTagPage && params.slug ? decodeURIComponent(params.slug).split('+') : undefined,
+        }
     const payload: z.input<typeof findManyBookmarksSchema> = {
+      ...filters,
       page: state.page,
-      tagNames,
-      keyword,
-      limit: pathname.startsWith(PageRoutes.Public.tags())
-        ? DEFAULT_PUBLIC_TAG_PAGESIZE
-        : DEFAULT_BOOKMARK_PAGESIZE,
+      limit: isPublicTagPage ? DEFAULT_PUBLIC_TAG_PAGESIZE : DEFAULT_BOOKMARK_PAGESIZE,
     }
     const action = pageUtil.isUserSpace ? actFindUserBookmarks : actFindPublicBookmarks
     const { ok, data } = await runAction(action(findManyBookmarksSchema.parse(payload)))

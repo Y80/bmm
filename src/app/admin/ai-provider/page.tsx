@@ -8,16 +8,17 @@ import {
   actSaveAiProvidersConfig,
   actTestAiProvider,
 } from '@/actions'
-import AdminPageTitle from '@/components/AdminPageTitle'
 import { AdminSurfaceCard } from '@/components/AdminPageShell'
 import MyModal from '@/components/MyModal'
 import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
 import type { SafeAiProviderConfig, SafeAiProvidersConfig } from '@/controllers'
 import { runAction } from '@/utils/client'
-import { IconNames, PageRoutes } from '@cfg'
+import { IconNames } from '@cfg'
 import {
   Button,
+  Card,
+  CardBody,
   Dropdown,
   DropdownItem,
   DropdownMenu,
@@ -314,7 +315,11 @@ export default function Page() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <AdminPageTitle title="大模型供应商" pathname={PageRoutes.Admin.AI_PROVIDER} />
+      <Card shadow="none" className="border-divider/60 bg-content1 border">
+        <CardBody className="px-5 py-3 sm:px-6 sm:py-4">
+          <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">大模型供应商</h1>
+        </CardBody>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)]">
         <AdminSurfaceCard bodyClassName="p-5 sm:p-6">

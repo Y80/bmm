@@ -1,5 +1,5 @@
 import { TagPickerBox } from '@/components/common'
-import { HOME_CONTENT_LIGHT_BACKGROUND_CLS } from '@/components/HomeBody/styles'
+import { TAG_PICKER_BACKGROUND_CLS } from '@/components/HomeBody/styles'
 import ReInput from '@/components/re-export/ReInput'
 import ReTooltip from '@/components/re-export/ReTooltip'
 import TagPickerItem from '@/components/TagPickerItem'
@@ -55,8 +55,8 @@ export default function TagPicker(props: Props) {
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-[26px] border border-slate-200/65 backdrop-blur-md dark:border-neutral-800 dark:bg-[#111111] dark:backdrop-filter-none',
-        HOME_CONTENT_LIGHT_BACKGROUND_CLS,
+        'relative flex h-full flex-col overflow-hidden rounded-[26px] border border-slate-200/65 backdrop-blur-md dark:border-neutral-800 dark:backdrop-filter-none',
+        TAG_PICKER_BACKGROUND_CLS,
         props.className
       )}
       style={props.style}

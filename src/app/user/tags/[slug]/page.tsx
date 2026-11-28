@@ -1,16 +1,15 @@
-import { UserBookmarkController } from '@/controllers'
-import { findManyBookmarksSchema } from '@/controllers/schemas'
-import z from 'zod'
-import UserHomeBody from '../../components/UserHomeBody'
-
-export const generateMetadata: GenerateMetadata<{ slug: string }> = async props => {
-  const tag = decodeURIComponent((await props.params).slug)
-  return { title: tag + '相关的书签' }
-}
+import { getUserBookmarkSpaceFilters } from '@/utils/userBookmarkSpace'
+import { PageRoutes } from '@cfg'
+import { permanentRedirect } from 'next/navigation'
 
 export default async function Page(props: RSCPageProps) {
-  const tagNames = decodeURIComponent((await props.params).slug).split('+')
-  const params: z.input<typeof findManyBookmarksSchema> = { tagNames }
-  const res = await UserBookmarkController.findMany(findManyBookmarksSchema.parse(params))
-  return <UserHomeBody searchedTotalBookmarks={res.total} bookmarks={res.list} hasMore={res.hasMore} />
+  const { slug } = await props.params
+  const filters = getUserBookmarkSpaceFilters(await props.searchParams)
+  let tagNames = slug.split('+')
+  try {
+    tagNames = decodeURIComponent(slug).split('+')
+  } catch {
+    // Next.js may already have decoded a literal percent sign in a legacy tag.
+  }
+  permanentRedirect(PageRoutes.User.bookmarkSpace({ ...filters, tagNames }))
 }

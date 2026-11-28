@@ -2,6 +2,7 @@
 
 import ReInput from '@/components/re-export/ReInput'
 import { usePageUtil } from '@/hooks'
+import { getUserBookmarkSpaceFilters } from '@/utils/userBookmarkSpace'
 import { IconNames, PageRoutes } from '@cfg'
 import { cn, Kbd } from '@heroui/react'
 import { useDebounceFn, useEventListener, useMount, useSetState } from 'ahooks'
@@ -17,13 +18,14 @@ export function SearchInput(props: Props) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const isUserSpace = usePageUtil().isUserSpace
-  const routes = isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const fallbackHref = isUserSpace ? PageRoutes.User.SEARCH : PageRoutes.Public.INDEX
   const keywords = searchParams.getAll('keyword')
-  const urlKeyword = pathname === routes.SEARCH && keywords.length === 1
-    ? (isUserSpace ? keywords[0].trim() : keywords[0])
-    : ''
-  const currentHref = urlKeyword ? routes.search(encodeURIComponent(urlKeyword)) : pathname
+  const userFilters = pathname === PageRoutes.User.SPACE
+    ? getUserBookmarkSpaceFilters({ keyword: keywords, tag: searchParams.getAll('tag') })
+    : null
+  const urlKeyword = userFilters?.keyword ?? (pathname === PageRoutes.Public.SEARCH && keywords.length === 1 ? keywords[0] : '')
+  const currentHref = userFilters
+    ? PageRoutes.User.bookmarkSpace(userFilters)
+    : urlKeyword ? PageRoutes.Public.search(encodeURIComponent(urlKeyword)) : pathname
   const [state, setState] = useSetState({
     input: urlKeyword,
     focusInput: false,
@@ -33,7 +35,9 @@ export function SearchInput(props: Props) {
 
   function handleSearch(value: string) {
     const keyword = value.trim()
-    const href = keyword ? routes.search(encodeURIComponent(keyword)) : fallbackHref
+    const href = isUserSpace
+      ? PageRoutes.User.bookmarkSpace({ keyword, tagNames: userFilters?.tagNames })
+      : keyword ? PageRoutes.Public.search(encodeURIComponent(keyword)) : PageRoutes.Public.INDEX
     if (href === pendingHref.current || (!pendingHref.current && keyword === urlKeyword)) return
     pendingHref.current = href
     router.push(href, { scroll: false })
@@ -80,12 +84,12 @@ export function SearchInput(props: Props) {
   })
 
   useMount(() => {
-    if (pathname === routes.SEARCH) focusInput()
+    if (pathname === PageRoutes.Public.SEARCH) focusInput()
   })
 
   return (
     <ReInput
-      aria-label={isUserSpace ? '搜索书签' : isUserSpace ? '搜索书签' : '搜索网站'}
+      aria-label={isUserSpace ? '搜索书签' : '搜索网站'}
       value={state.input}
       placeholder={
         props.compact

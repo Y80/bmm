@@ -1,8 +1,8 @@
 'use client'
 
+import { Card, CardBody } from '@heroui/react'
 import { usePathname } from 'next/navigation'
 import { PropsWithChildren, ReactNode } from 'react'
-import AdminPageTitle from './AdminPageTitle'
 import { AdminSurfaceCard } from './AdminPageShell'
 
 interface ListPageLayoutProps extends PropsWithChildren {
@@ -34,7 +34,12 @@ export default function ListPageLayout(props: ListPageLayoutProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
-      <AdminPageTitle title={title} pathname={pathname} actions={props.titleActions} />
+      <Card shadow="none" className="border-divider/60 bg-content1 border">
+        <CardBody className="flex-row flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6 sm:py-4">
+          <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+          {props.titleActions && <div className="flex flex-wrap items-center gap-2">{props.titleActions}</div>}
+        </CardBody>
+      </Card>
 
       <AdminSurfaceCard
         extra={props.surfaceExtra}

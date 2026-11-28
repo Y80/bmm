@@ -16,6 +16,8 @@ export const Background = {
   DARK_CLASS: 'bg-neutral-950',
 }
 
+const USER_BOOKMARK_SPACE = '/user/bookmark/space'
+
 export const PageRoutes = {
   INDEX: '/',
   LOGIN: '/login',
@@ -41,17 +43,21 @@ export const PageRoutes = {
   User: {
     PREFIX: '/user',
     INDEX: '/user',
-    SPACE: '/user/space',
+    SPACE: USER_BOOKMARK_SPACE,
+    bookmarkSpace: ({ keyword, tagNames }: { keyword?: string; tagNames?: string[] } = {}) => {
+      const params = new URLSearchParams()
+      if (keyword) params.set('keyword', keyword)
+      tagNames?.forEach((name) => params.append('tag', name))
+      const query = params.toString()
+      return query ? `${USER_BOOKMARK_SPACE}?${query}` : USER_BOOKMARK_SPACE
+    },
     SETTINGS: '/user/settings',
     UPLOAD: '/user/upload',
     READ_LATER: '/user/read-later',
-    tags: (tagNames?: SelectTag['name'][]) => '/user/tags/' + (tagNames ? tagNames.join('+') : ''),
     tagSlug: (slug?: 'new' | TagId | 'list') => '/user/tag/' + (slug || ''),
     bookmarkSlug: (slug?: 'new' | 'list' | BookmarkId) => '/user/bookmark/' + (slug || ''),
     WELCOME: '/user/welcome',
     RANDOM: '/user/random',
-    SEARCH: '/user/search',
-    search: (ky: string) => '/user/search?keyword=' + ky,
   },
 } as const
 

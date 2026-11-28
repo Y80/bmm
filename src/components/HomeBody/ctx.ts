@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react'
 
 export interface HomeBodyContext {
   tags: SelectTag[]
-  bookmarks: SelectBookmark[]
 }
 
 const HomeBodyContext = createContext<HomeBodyContext | null>(null)

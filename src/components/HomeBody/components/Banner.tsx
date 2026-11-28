@@ -1,5 +1,4 @@
 import { HOME_CONTENT_LIGHT_BACKGROUND_CLS } from '@/components/HomeBody/styles'
-import { usePageUtil } from '@/hooks'
 import { useOnClickTag } from '@/hooks/useOnClickTag'
 import { getTagLinkAttrs } from '@/utils'
 import { PageRoutes, WEBSITE_NAME } from '@cfg'
@@ -49,19 +48,12 @@ interface Props {
 export default function Banner(props: Props) {
   const router = useRouter()
   const pathname = usePathname()
-  const pageUtil = usePageUtil()
   const searchParams = useSearchParams()
   const { tags } = props
   const { selectedTags, onClickTag } = useOnClickTag({ tags })
-  const routes = pageUtil.isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const isHomeLikePage =
-    pathname === routes.INDEX || (pageUtil.isUserSpace && pathname === PageRoutes.User.SPACE)
+  const routes = PageRoutes.Public
 
-  if (isHomeLikePage) {
-    const title = pageUtil.isUserSpace ? '个人空间' : WEBSITE_NAME
-    const description = pageUtil.isUserSpace
-      ? '整理你的常用网站与标签，保持收藏结构清晰。'
-      : '收纳、分享、探索优质网站，持续沉淀高价值链接。'
+  if (pathname === routes.INDEX) {
     const recentUpdatedAt = props.recentUpdatedAt
     const recentUpdatedText = recentUpdatedAt
       ? new Intl.DateTimeFormat('zh-CN', {
@@ -74,7 +66,7 @@ export default function Banner(props: Props) {
       : '暂无记录'
 
     return (
-      <BannerCard title={title} description={description}>
+      <BannerCard title={WEBSITE_NAME} description="收纳、分享、探索优质网站，持续沉淀高价值链接。">
         <ul className="text-default-600 mt-4 flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1 text-sm leading-5 tabular-nums">
           <li>
             书签 <strong className="text-foreground font-semibold">{props.totalBookmarks}</strong>

@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function TagPickerItem({ tag, tags, onClick, intersect }: Props) {
-  const { selectedTags, onClickTag, routes } = useOnClickTag({ tags })
+  const { selectedTags, onClickTag, getTagHref } = useOnClickTag({ tags })
   const isSelected = useMemo(() => {
     return selectedTags.map((t) => t.id).includes(tag.id)
   }, [selectedTags, tag.id])
@@ -21,7 +21,7 @@ export default function TagPickerItem({ tag, tags, onClick, intersect }: Props) 
   return (
     <a
       {...getTagLinkAttrs(tag)}
-      href={routes.tags([tag.name])}
+      href={getTagHref([tag.name])}
       className={cn(
         'group relative flex h-10 w-full shrink-0 cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-3 transition-[background-color,box-shadow,color,transform] duration-150',
         'text-default-700 hover:translate-x-0.5 hover:bg-slate-200/52 dark:text-white/82 dark:hover:bg-neutral-900',

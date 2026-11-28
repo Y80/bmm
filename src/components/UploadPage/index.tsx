@@ -1,6 +1,5 @@
 'use client'
 
-import AdminPageTitle from '@/components/AdminPageTitle'
 import { AdminSurfaceCard } from '@/components/AdminPageShell'
 import { BorderBeam } from '@/components/ui/BorderBeam'
 import { NumberTicker } from '@/components/ui/NumberTicker'
@@ -11,6 +10,8 @@ import { FieldConstraints, IconNames } from '@cfg'
 import {
   addToast,
   ButtonGroup,
+  Card,
+  CardBody,
   Checkbox,
   CheckboxGroup,
   cn,
@@ -341,7 +342,11 @@ export default function UploadPage() {
   if (isCmsSpace) {
     return (
       <div className="mx-auto w-full max-w-6xl space-y-5">
-        <AdminPageTitle title="批量导入浏览器书签" pathname="/admin/upload" />
+        <Card shadow="none" className="border-divider/60 bg-content1 border">
+          <CardBody className="px-5 py-3 sm:px-6 sm:py-4">
+            <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">批量导入浏览器书签</h1>
+          </CardBody>
+        </Card>
 
         <div className={cn(state.file && 'hidden', 'w-full')}>
           <AdminSurfaceCard bodyClassName="p-6 text-center sm:p-8">

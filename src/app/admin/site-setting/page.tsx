@@ -2,12 +2,11 @@
 
 import { actGetSiteProxyConfig, actSaveSiteProxyConfig } from '@/actions'
 import { AdminSurfaceCard } from '@/components/AdminPageShell'
-import AdminPageTitle from '@/components/AdminPageTitle'
 import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
 import { runAction } from '@/utils/client'
-import { IconNames, PageRoutes } from '@cfg'
-import { addToast } from '@heroui/react'
+import { IconNames } from '@cfg'
+import { Card, CardBody, addToast } from '@heroui/react'
 import { useRequest } from 'ahooks'
 import { useState } from 'react'
 
@@ -38,7 +37,11 @@ export default function Page() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
-      <AdminPageTitle title="网站设置" pathname={PageRoutes.Admin.SITE_SETTING} />
+      <Card shadow="none" className="border-divider/60 bg-content1 border">
+        <CardBody className="px-5 py-3 sm:px-6 sm:py-4">
+          <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">网站设置</h1>
+        </CardBody>
+      </Card>
 
       <AdminSurfaceCard bodyClassName="p-5 sm:p-6">
         <div>

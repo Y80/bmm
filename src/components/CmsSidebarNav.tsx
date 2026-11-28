@@ -9,6 +9,7 @@
  */
 
 import CmsAccountMenu from '@/components/CmsAccountMenu'
+import { TAG_PICKER_BACKGROUND_CLS } from '@/components/HomeBody/styles'
 import ReButton from '@/components/re-export/ReButton'
 import ThemeToggle from '@/components/ThemeToggle'
 import { ADMIN_NAV_LINKS, Assets, ExternalLinks, IconNames, PageRoutes, WEBSITE_NAME } from '@cfg'
@@ -110,8 +111,7 @@ export default function CmsSidebarNav(props: CmsSidebarNavProps) {
   function isActiveLink(href: string) {
     if (href === PageRoutes.Admin.INDEX || href === PageRoutes.User.INDEX) return pathname === href
     if (href === PageRoutes.User.SPACE) {
-      return pathname === href || pathname === PageRoutes.User.WELCOME ||
-        pathname === PageRoutes.User.tags().slice(0, -1) || pathname.startsWith(PageRoutes.User.tags())
+      return pathname === href || pathname === PageRoutes.User.WELCOME
     }
     return pathname === href || pathname.startsWith(href + '/')
   }
@@ -207,7 +207,7 @@ export default function CmsSidebarNav(props: CmsSidebarNavProps) {
       {/* 桌面端侧边栏 */}
       <aside className={cn(
         'xs:flex xs:shrink-0 hidden',
-        isCollapsed ? 'xs:w-16' : 'xs:w-60',
+        isCollapsed ? 'xs:w-16' : mode === 'user' ? 'xs:w-[200px]' : 'xs:w-60',
         mode === 'user' && 'motion-safe:transition-[width] motion-safe:duration-200'
       )}>
         <div className={cn('sticky top-0 w-full', mode === 'user' ? 'h-dvh' : 'h-screen py-4 pl-4')}>
@@ -216,7 +216,7 @@ export default function CmsSidebarNav(props: CmsSidebarNavProps) {
             className={cn(
               'relative flex h-full flex-col overflow-hidden',
               mode === 'user'
-                ? 'border-divider bg-content1 border-r'
+                ? cn('border-divider border-r', TAG_PICKER_BACKGROUND_CLS)
                 : 'border-divider/60 dark:bg-content1/80 rounded-2xl border bg-white/88 shadow-[0_20px_48px_-34px_rgba(15,23,42,0.22)] backdrop-blur dark:shadow-xl dark:shadow-black/5'
             )}
           >

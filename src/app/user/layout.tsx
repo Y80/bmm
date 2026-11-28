@@ -5,7 +5,6 @@ import { auth } from '@/lib/auth'
 import { PageRoutes } from '@cfg'
 import { redirect } from 'next/navigation'
 import { PropsWithChildren } from 'react'
-import UserBrowseToolbar from './components/UserBrowseToolbar'
 import { UserContextProvider } from './ctx'
 
 export const generateMetadata = async () => {
@@ -33,10 +32,7 @@ export default async function UserLayout(props: PropsWithChildren) {
   return (
     <UserContextProvider tags={tags} totalBookmarks={totalBookmarks}>
       <UserCollectionEditor>
-        <CmsLayout mode="user">
-          <UserBrowseToolbar />
-          {props.children}
-        </CmsLayout>
+        <CmsLayout mode="user">{props.children}</CmsLayout>
       </UserCollectionEditor>
     </UserContextProvider>
   )

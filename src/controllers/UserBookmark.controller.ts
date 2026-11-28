@@ -3,7 +3,7 @@ import { getAuthedUserId } from '@/lib/auth'
 import { z } from '@/lib/zod'
 import { getPinyin } from '@/utils'
 import { DEFAULT_BOOKMARK_PAGESIZE } from '@cfg'
-import { and, asc, desc, eq, inArray, notInArray, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, max, notInArray, or, sql } from 'drizzle-orm'
 import BookmarkHostCheckController, {
   BookmarkHostCheckSummary,
   createBookmarkHostCheckFilter,
@@ -48,7 +48,8 @@ function userLimiter(userId: UserId, bookmarkId?: BookmarkId) {
 }
 
 async function createFindManyFilters(query: z.output<typeof findManyBookmarksSchema>, userId: UserId) {
-  const { keyword, tagIds = [], tagNames, hostCheckStatus, ids } = query
+  const { keyword, tagNames, hostCheckStatus, ids } = query
+  const tagIds = [...(query.tagIds ?? [])]
   const filters = [userLimiter(userId)]
   if (ids?.length) {
     filters.push(inArray(userBookmarks.id, ids))
@@ -60,7 +61,8 @@ async function createFindManyFilters(query: z.output<typeof findManyBookmarksSch
     const tags = await UserTagController.getAll(userId)
     for (const name of tagNames) {
       const tag = tags.find((el) => el.name === name)
-      tag && tagIds.push(tag.id)
+      if (!tag) return and(...filters, sql`1 = 0`)
+      tagIds.push(tag.id)
     }
   }
   const newTagIds = await UserTagController.filterUserTagIds(userId, tagIds)
@@ -240,6 +242,14 @@ const UserBookmarkController = {
     const userId = await getAuthedUserId()
     const filters = eq(userBookmarks.userId, userId)
     return await db.$count(userBookmarks, filters)
+  },
+  async latestUpdatedAt() {
+    const userId = await getAuthedUserId()
+    const [row] = await db
+      .select({ updatedAt: max(userBookmarks.updatedAt) })
+      .from(userBookmarks)
+      .where(userLimiter(userId))
+    return row?.updatedAt ?? null
   },
   /** 获取最近更新的 $DEFAULT_BOOKMARK_PAGESIZE 个书签 */
   async recent() {

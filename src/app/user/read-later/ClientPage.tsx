@@ -190,11 +190,7 @@ export default function ClientPage(props: ClientPageProps) {
         <CardBody className="px-5 py-6 sm:px-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <div className="text-default-500 flex items-center gap-2 text-xs font-medium tracking-[0.24em] uppercase">
-                <span className="size-1.5 rounded-full bg-amber-400" />
-                Read Later
-              </div>
-              <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">稍后阅读</h1>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">稍后阅读</h1>
               <p className="text-default-600 mt-2 text-sm leading-6">
                 输入文章 URL，自动提炼标题、摘要和预计阅读用时。
               </p>

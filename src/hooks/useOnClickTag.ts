@@ -1,6 +1,7 @@
 import { TagPickerBox } from '@/components/common'
+import { getUserBookmarkSpaceFilters } from '@/utils/userBookmarkSpace'
 import { PageRoutes } from '@cfg'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { MouseEvent, useCallback, useMemo } from 'react'
 import usePageUtil from './usePageUtil'
 
@@ -13,38 +14,44 @@ type OnClickTag = (arg: {
 export function useOnClickTag({ tags }: { tags: SelectTag[] }) {
   const router = useRouter()
   const params = useParams()
-  const routes = usePageUtil().isUserSpace ? PageRoutes.User : PageRoutes.Public
-  // 根据 slug 更新 selectedTags
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const { isUserSpace } = usePageUtil()
+  const userFilters = useMemo(() => pathname === PageRoutes.User.SPACE
+    ? getUserBookmarkSpaceFilters({ keyword: searchParams.getAll('keyword'), tag: searchParams.getAll('tag') })
+    : null, [pathname, searchParams])
   const selectedTags = useMemo(() => {
-    if (!params.slug || Array.isArray(params.slug)) return []
-    const slug = decodeURIComponent(params.slug)
-    return slug
-      .split('+')
+    const tagNames = userFilters?.tagNames ?? (
+      !isUserSpace && typeof params.slug === 'string' ? decodeURIComponent(params.slug).split('+') : []
+    )
+    return tagNames
       .map((tagName) => tags.find((tag) => tag.name === tagName))
       .filter((tag): tag is SelectTag => tag !== undefined)
-  }, [params.slug, tags])
+  }, [userFilters, isUserSpace, params.slug, tags])
+
+  const keyword = userFilters?.keyword
+  const getTagHref = useCallback((names: string[]) => isUserSpace
+    ? PageRoutes.User.bookmarkSpace({ keyword, tagNames: names })
+    : PageRoutes.Public.tags(names), [isUserSpace, keyword])
 
   const onClickTag = useCallback<OnClickTag>(
     ({ tag, isIntersected, event }) => {
       event?.stopPropagation()
       event?.preventDefault()
-      function toNewPath(tagNames: string[]) {
-        router.push(routes.tags(tagNames))
-      }
-      const tagNames = selectedTags.map((t) => t.name)
+      const tagNames = userFilters?.tagNames ?? selectedTags.map((item) => item.name)
       if (tagNames.includes(tag.name)) {
         const newTagNames = tagNames.filter((name) => name !== tag.name)
-        toNewPath(newTagNames)
+        router.push(getTagHref(newTagNames))
         return
       }
       TagPickerBox.saveScrollTop()
       // 是否执行标签的交叉搜索
       isIntersected ||= event?.altKey
       const finalTagNames = isIntersected ? [...tagNames, tag.name] : [tag.name]
-      toNewPath(finalTagNames)
+      router.push(getTagHref(finalTagNames))
     },
-    [routes, router, selectedTags]
+    [getTagHref, router, selectedTags, userFilters]
   )
 
-  return { selectedTags, onClickTag, routes }
+  return { selectedTags, onClickTag, getTagHref }
 }

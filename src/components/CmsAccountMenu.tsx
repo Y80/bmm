@@ -11,6 +11,7 @@ const themeOptions = [
   { key: 'dark', label: '深色', icon: IconNames.Tabler.MOON_STARS },
   { key: 'system', label: '跟随系统', icon: IconNames.Tabler.DEVICE_DESKTOP },
 ]
+const ACCOUNT_MENU_SURFACE = 'border-divider/60 bg-content1 rounded-large shadow-medium border px-2.5 py-1'
 
 interface CmsAccountMenuProps {
   name: string
@@ -121,6 +122,7 @@ export default function CmsAccountMenu({ name, image, iconOnly, onAction }: CmsA
           onClose={closeMenu}
           triggerRef={triggerRef as RefObject<HTMLButtonElement>}
           placement="top-start"
+          classNames={{ content: ACCOUNT_MENU_SURFACE }}
           disableAnimation
           disableDialogFocus
           shouldBlockScroll={false}
@@ -173,7 +175,7 @@ export default function CmsAccountMenu({ name, image, iconOnly, onAction }: CmsA
                 }}
                 onHoverEnd={closeHoveredThemeMenu}
                 startContent={<span className={IconNames.Tabler.SUN} aria-hidden="true" />}
-                endContent={<span className={cn(IconNames.Tabler.CHEVRON_DOWN, '-rotate-90 max-[374px]:rotate-180')} aria-hidden="true" />}
+                endContent={<span className={cn(IconNames.Tabler.CHEVRON_DOWN, '-rotate-90 max-[389px]:rotate-180')} aria-hidden="true" />}
               >
                 主题
               </MenuItem>
@@ -187,29 +189,31 @@ export default function CmsAccountMenu({ name, image, iconOnly, onAction }: CmsA
             </Menu>
             {themeMenuMode && (
               <div
-                className="absolute top-0 left-full pl-4 max-[374px]:bottom-full max-[374px]:left-0 max-[374px]:top-auto max-[374px]:pb-2 max-[374px]:pl-0"
+                className="absolute top-0 left-full pl-4 max-[389px]:bottom-full max-[389px]:left-0 max-[389px]:top-auto max-[389px]:pb-2 max-[389px]:pl-0"
                 onPointerEnter={() => clearTimeout(themeCloseTimer.current)}
                 onPointerLeave={closeHoveredThemeMenu}
               >
-                <Menu
-                  key={themeMenuMode === 'keyboard' ? 'keyboard' : 'pointer'}
-                  menuProps={{ id: themeMenuId, 'aria-label': '切换主题' }}
-                  autoFocus={themeMenuMode === 'keyboard' ? 'first' : false}
-                  className="border-divider bg-content1 rounded-large shadow-medium min-w-36 border"
-                  selectionMode="single"
-                  disallowEmptySelection
-                  selectedKeys={[theme ?? 'system']}
-                  onAction={(key) => {
-                    setTheme(String(key))
-                    closeMenu()
-                  }}
-                >
-                  {themeOptions.map((option) => (
-                    <MenuItem key={option.key} startContent={<span className={option.icon} aria-hidden="true" />}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Menu>
+                <div className={ACCOUNT_MENU_SURFACE}>
+                  <Menu
+                    key={themeMenuMode === 'keyboard' ? 'keyboard' : 'pointer'}
+                    menuProps={{ id: themeMenuId, 'aria-label': '切换主题' }}
+                    autoFocus={themeMenuMode === 'keyboard' ? 'first' : false}
+                    className="min-w-40"
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[theme ?? 'system']}
+                    onAction={(key) => {
+                      setTheme(String(key))
+                      closeMenu()
+                    }}
+                  >
+                    {themeOptions.map((option) => (
+                      <MenuItem key={option.key} startContent={<span className={option.icon} aria-hidden="true" />}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Menu>
+                </div>
               </div>
             )}
           </div>
