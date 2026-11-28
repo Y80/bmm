@@ -1,6 +1,5 @@
-import CredentialsController from '@/controllers/Credentials.controller'
+import CredentialsController, { InvalidCredentialsError } from '@/controllers/Credentials.controller'
 import { to } from '@/utils'
-import { pick } from 'lodash'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { zodSchemas } from '../zod'
 
@@ -13,9 +12,10 @@ export const credentialsProvider = CredentialsProvider({
     const result = zodSchemas.userCredential.safeParse(credentials)
     if (!result.success) return null
     const [err, user] = await to(CredentialsController.verify(result.data))
-    if (err) return null
+    if (err instanceof InvalidCredentialsError) return null
+    if (err) throw err
     return {
-      ...pick(user, ['id', 'name', 'email', 'image']),
+      ...user,
       role: user.role!,
       isAdmin: user.role === 'admin',
     }

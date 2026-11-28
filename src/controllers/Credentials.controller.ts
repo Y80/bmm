@@ -26,6 +26,12 @@ function verifyPassword(password: string, hash: string, salt: string) {
   return pbkdf2Has(password, salt) === hash
 }
 
+export class InvalidCredentialsError extends Error {
+  constructor() {
+    super('邮箱或密码错误，请检查后重试')
+  }
+}
+
 const CredentialsController = {
   // 注册时，创建账户
   async create(payload: z.infer<typeof zodSchemas.userCredential>) {
@@ -61,16 +67,15 @@ const CredentialsController = {
     const { email } = zodSchemas.userCredential.parse(payload)
     const user = await db.query.users.findFirst({
       where: eq(schema.users.email, email),
-      with: { credential: true },
+      columns: { id: true, name: true, email: true, image: true, role: true },
+      with: { credential: { columns: { password: true, salt: true } } },
     })
-    if (!user || !user.credential) {
-      throw new Error('邮箱或密码错误，请检查后重试')
+    if (!user?.credential) throw new InvalidCredentialsError()
+    const { credential, ...account } = user
+    if (!verifyPassword(payload.password, credential.password, credential.salt)) {
+      throw new InvalidCredentialsError()
     }
-    const { password: hash, salt } = user.credential
-    if (!verifyPassword(payload.password, hash, salt)) {
-      throw new Error('邮箱或密码错误，请检查后重试')
-    }
-    return user
+    return account
   },
   // 重设账户密码
   async resetPassword(payload: z.infer<typeof zodSchemas.userCredential>) {

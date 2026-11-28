@@ -1,6 +1,6 @@
 'use client'
 
-import { actCheckGithubOAuthConfig, actRegisterUser, actVerifyUser } from '@/actions'
+import { actCheckGithubOAuthConfig, actRegisterUser } from '@/actions'
 import ReButton from '@/components/re-export/ReButton'
 import ReInput from '@/components/re-export/ReInput'
 import { z, zodSchemas } from '@/lib/zod'
@@ -14,9 +14,8 @@ import Image from 'next/image'
 import { redirect, useSearchParams } from 'next/navigation'
 import { FormEvent, useRef, useState } from 'react'
 
-// signIn() 登录失败不会报错，只会重定向到登录页面（当前页面）
-// 如果需要禁用这一行为，可在 signIn() 中添加 { redirect: false }
-// 登录异常时，会在重定向时带上参数
+const INVALID_CREDENTIALS_MESSAGE = '邮箱或密码错误，请检查后重试。'
+const AUTH_UNAVAILABLE_MESSAGE = '登录服务暂时不可用，请稍后重试。若问题持续，请联系管理员。'
 
 export default function Page() {
   const session = useSession()
@@ -38,14 +37,13 @@ export default function Page() {
     const authError: typeof state.authError = { title: '', desc: '' }
     if (error === 'CredentialsSignin' && code === 'credentials') {
       authError.title = '登录失败'
-      authError.desc = '账号或密码错误，请检查后重试。'
+      authError.desc = INVALID_CREDENTIALS_MESSAGE
     } else if (error === 'OAuthAccountNotLinked') {
       authError.title = '登录失败'
       authError.desc = 'Github 账户邮箱已被注册，请直接使用账号密码登录，或更换 Github 账户。'
     } else if (error === 'Configuration') {
       authError.title = '登录失败'
-      authError.desc =
-        '若您正在进行 Github 授权，可能是服务端请求 Github 服务器超时，可多次重试。若问题持续存在，请联系管理员查看服务日志或应用配置。'
+      authError.desc = AUTH_UNAVAILABLE_MESSAGE
     }
     authError.title && setState({ authError })
   })
@@ -110,27 +108,34 @@ export default function Page() {
     const values = validateForm(formData)
     if (!values) return
     setState({ loginRegisterLoading: true })
-    // 注册账号
-    if (state.isRegisterMode) {
-      const result = await runAction(actRegisterUser(values), { errToast: { hidden: true } })
-      setState({ loginRegisterLoading: false })
-      if (!result.ok) {
-        setState({ authError: { title: '注册失败', desc: result.message } })
+    const title = state.isRegisterMode ? '注册失败' : '登录失败'
+    try {
+      if (state.isRegisterMode) {
+        const result = await runAction(actRegisterUser(values), { errToast: { hidden: true } })
+        if (!result.ok) {
+          setState({ authError: { title, desc: result.message } })
+          return
+        }
+        addToast({ color: 'success', title: '注册成功，请登录' })
+        toggleRegisterMode()
         return
       }
-      addToast({ color: 'success', title: '注册成功，请登录' })
-      toggleRegisterMode()
-      return
+
+      const result = await signIn('credentials', { ...values, redirect: false })
+      if (!result?.ok || result.error) {
+        const desc = result?.error === 'CredentialsSignin'
+          ? INVALID_CREDENTIALS_MESSAGE
+          : AUTH_UNAVAILABLE_MESSAGE
+        setState({ authError: { title, desc } })
+        return
+      }
+      addToast({ color: 'success', title: '登录成功' })
+    } catch {
+      const desc = state.isRegisterMode ? '注册服务暂时不可用，请稍后重试。' : AUTH_UNAVAILABLE_MESSAGE
+      setState({ authError: { title, desc } })
+    } finally {
+      setState({ loginRegisterLoading: false })
     }
-    // 登录账号
-    const result = await runAction(actVerifyUser(values), { errToast: { hidden: true } })
-    setState({ loginRegisterLoading: false })
-    if (!result.ok) {
-      setState({ authError: { title: '登录失败', desc: result.message } })
-      return
-    }
-    addToast({ color: 'success', title: '登录成功' })
-    await signIn('credentials', values)
   }
 
   return (

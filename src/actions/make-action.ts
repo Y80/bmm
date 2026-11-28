@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth'
 import SqlXError from '@/lib/SqlXError'
 import { to } from '@/utils'
 import { IS_DEV, PageRoutes } from '@cfg'
+import { DrizzleQueryError } from 'drizzle-orm'
 import { omit } from 'lodash'
 import { redirect } from 'next/navigation'
 import { z, ZodSchema } from 'zod'
@@ -74,6 +75,11 @@ export type ActionResult<Args extends any[], Data> = ReturnType<
 >
 
 function getErrorMsg(error: unknown) {
+  if (error instanceof DrizzleQueryError) {
+    return SqlXError.canParse(error.cause)
+      ? SqlXError.getMessage(error.cause)
+      : '数据库操作失败，请稍后重试'
+  }
   if (SqlXError.canParse(error)) {
     return SqlXError.getMessage(error)
   }

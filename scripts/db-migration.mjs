@@ -15,20 +15,9 @@ async function main() {
     }
   })
 
-  let finalChunk = ''
-  for await (const chunk of $`pnpm drizzle-kit generate`.stdout) {
-    echo(chunk)
-    finalChunk = chunk
-  }
-  if (finalChunk.toString().includes('nothing to migrate')) {
-    echo(chalk.yellow('没有检测到 Schema 变更，无需数据库迁移'))
-  } else {
-    echo(chalk.green('✅ 已生成本地快照'))
-    for await (const chunk of $`pnpm drizzle-kit migrate`.stdout) {
-      echo(chunk)
-    }
-    echo(chalk.green('✅ 数据库迁移成功'))
-  }
+  await $`pnpm drizzle-kit generate`.pipe(process.stdout)
+  await $`pnpm drizzle-kit migrate`.pipe(process.stdout)
+  echo(chalk.green('✅ 已检查并应用待执行的数据库迁移'))
   exitWithDbClose()
 }
 

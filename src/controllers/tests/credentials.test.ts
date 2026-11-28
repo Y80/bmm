@@ -25,7 +25,8 @@ describe('G: Credentials Controller', { concurrent: false }, () => {
 
   test('verify', async () => {
     const user = await CredentialsController.verify({ email, password })
-    console.log({ user })
+    expect(user).toMatchObject({ email })
+    expect(user).not.toHaveProperty('credential')
   })
 })
 
