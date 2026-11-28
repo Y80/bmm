@@ -90,26 +90,11 @@
     "eslint-config-next": "16.4.6",
     "postcss": "^8.5.33",
     "postcss-nesting": "^13.0.0",
-    "prettier": "^3.3.3",
-    "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4.1.17",
     "tailwindcss-animate": "^1.0.7",
     "tsx": "4.19.3",
     "typescript": "6.0.2",
     "vite": "^8.3.8",
     "vitest": "5.1.1"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "tabWidth": 2,
-    "useTabs": false,
-    "semi": false,
-    "singleQuote": true,
-    "trailingComma": "es5",
-    "bracketSpacing": true,
-    "arrowParens": "always",
-    "plugins": [
-      "prettier-plugin-tailwindcss"
-    ]
   }
 }

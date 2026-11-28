@@ -8,6 +8,7 @@ BMM（Bookmark Manager）是一个基于 Next.js 16 的全栈 TypeScript 应用�
 
 - **奥卡姆剃刀**：选择能解决问题的最简单方案
 - **如无必要，勿增实体**：不添加不需要的代码/功能
+- 保持现有代码风格，禁止运行代码格式化工具或提交纯格式化改动。
 - **英文思考，中文回复**：保持清晰简洁
 - **及时抛出用户指令中不合理的部分**：避免执行错误的操作
 - 为了更好的完成任务，务必参考 [karpathy-guidelines](./.agents/skills/karpathy-guidelines/SKILL.md)
@@ -39,11 +40,6 @@ pnpm studio           # Drizzle Studio
 外部依赖 → 内部模块（`@/`）→ 类型 → 组件
 
 - 仅使用绝对导入（`@/*` → `src/*`，`@cfg` → `app.config.ts`）
-
-### 格式化（Prettier）
-
-- 2 空格缩进，无分号，单引号，100 字符行宽
-- 代码修改完成后不要主动格式化，提交前再运行
 
 ### TypeScript
 
