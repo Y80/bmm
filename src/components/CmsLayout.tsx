@@ -13,7 +13,7 @@ interface CmsLayoutProps extends PropsWithChildren {
 const cmsBackground = {
   admin:
     'bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.1),transparent_34%),linear-gradient(135deg,rgba(248,250,252,0.96),rgba(241,245,249,0.92))] dark:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.1),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(251,146,60,0.08),transparent_34%),linear-gradient(135deg,rgba(3,7,18,0.98),rgba(15,23,42,0.96))]',
-  user: 'bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.1),transparent_34%),linear-gradient(135deg,rgba(248,250,252,0.96),rgba(241,245,249,0.92))] dark:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.1),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(251,146,60,0.08),transparent_34%),linear-gradient(135deg,rgba(3,7,18,0.98),rgba(15,23,42,0.96))]',
+  user: 'bg-background',
 } as const
 
 /**
@@ -34,15 +34,15 @@ export default function CmsLayout(props: CmsLayoutProps) {
 
   return (
     <div className={cn('min-h-screen', cmsBackground[mode])}>
-      <div className="flex min-h-screen gap-4">
+      <div className={cn('flex min-h-screen', mode === 'admin' && 'gap-4')}>
         <CmsSidebarNav
           links={links}
           brandHref={brandHref}
           mode={mode}
           brandTitle={mode === 'admin' ? '网站内容管理' : undefined}
         />
-        <main className="xs:pl-0 xs:pt-4 min-w-0 flex-1 px-4 pt-20 pb-4">
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+        <main className={cn('xs:pt-4 min-w-0 flex-1 px-4 pt-20 pb-4', mode === 'admin' && 'xs:pl-0')}>
+          <div className={cn('w-full', mode === 'admin' && 'mx-auto max-w-7xl')}>{children}</div>
         </main>
       </div>
     </div>

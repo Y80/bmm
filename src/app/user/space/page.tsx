@@ -14,9 +14,5 @@ export default async function Page() {
     redirect(PageRoutes.User.WELCOME)
   }
 
-  return (
-    <div className="h-full overflow-auto">
-      <UserHomeBody bookmarks={res.list} />
-    </div>
-  )
+  return <UserHomeBody bookmarks={res.list} hasMore={res.hasMore} />
 }

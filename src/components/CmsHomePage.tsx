@@ -124,8 +124,6 @@ export default function CmsHomePage(props: CmsHomePageProps) {
           value: totalBookmarks,
           description: '仅属于你自己的可维护内容',
           icon: IconNames.Tabler.BOOKMARK,
-          accent:
-            'from-sky-400/14 via-cyan-400/6 to-transparent dark:from-sky-400/25 dark:via-cyan-400/10',
           iconWrap:
             'bg-sky-500/10 text-sky-700 ring-1 ring-sky-500/15 dark:bg-white/10 dark:text-white',
         },
@@ -134,8 +132,6 @@ export default function CmsHomePage(props: CmsHomePageProps) {
           value: tags.length,
           description: '用于导航、筛选与个人整理',
           icon: IconNames.Tabler.TAG,
-          accent:
-            'from-emerald-400/14 via-teal-400/6 to-transparent dark:from-emerald-400/20 dark:via-teal-400/10',
           iconWrap:
             'bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/15 dark:bg-white/10 dark:text-white',
         },
@@ -144,8 +140,6 @@ export default function CmsHomePage(props: CmsHomePageProps) {
           value: mainTagCount,
           description: '建议保持结构清晰、入口明确',
           icon: IconNames.Huge.LIST,
-          accent:
-            'from-amber-300/18 via-orange-400/8 to-transparent dark:from-amber-300/20 dark:via-orange-400/10',
           iconWrap:
             'bg-amber-500/12 text-amber-700 ring-1 ring-amber-500/15 dark:bg-white/10 dark:text-white',
         },
@@ -154,8 +148,6 @@ export default function CmsHomePage(props: CmsHomePageProps) {
           value: visualTagCount,
           description: '已配置图标或颜色的标签',
           icon: IconNames.Tabler.PHOTO_OFF,
-          accent:
-            'from-rose-400/14 via-fuchsia-400/6 to-transparent dark:from-fuchsia-400/20 dark:via-rose-400/10',
           iconWrap:
             'bg-rose-500/10 text-rose-700 ring-1 ring-rose-500/15 dark:bg-white/10 dark:text-white',
         },
@@ -177,11 +169,20 @@ export default function CmsHomePage(props: CmsHomePageProps) {
     <div className="flex flex-col gap-6">
       <Card
         shadow="none"
-        className="border-divider/60 overflow-hidden rounded-[28px] border bg-white/58 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:bg-content1/62 dark:shadow-none"
+        className={cn(
+          'border-divider/60 overflow-hidden rounded-[28px] border',
+          isAdmin
+            ? 'bg-white/58 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:bg-content1/62 dark:shadow-none'
+            : 'bg-content1'
+        )}
       >
         <CardBody className="relative overflow-hidden p-0">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.12),transparent_26%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.1),transparent_28%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.2),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(251,146,60,0.12),transparent_30%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.04)_1px,transparent_1px)] bg-size-[26px_26px] opacity-45 dark:bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] dark:opacity-20" />
+          {isAdmin && (
+            <>
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.12),transparent_26%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.1),transparent_28%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.2),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(251,146,60,0.12),transparent_30%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.04)_1px,transparent_1px)] bg-size-[26px_26px] opacity-45 dark:bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] dark:opacity-20" />
+            </>
+          )}
 
           <div className="relative px-5 py-6 sm:px-7 sm:py-7">
             <div className="max-w-3xl space-y-5">
@@ -221,15 +222,17 @@ export default function CmsHomePage(props: CmsHomePageProps) {
           <Card
             key={stat.label}
             shadow="none"
-            className="border-divider/60 overflow-hidden border bg-white/58 backdrop-blur-xl dark:bg-content1/62 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] dark:shadow-none"
+            className={cn(
+              'border-divider/60 overflow-hidden border',
+              isAdmin
+                ? 'bg-white/58 backdrop-blur-xl dark:bg-content1/62 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.18)] dark:shadow-none'
+                : 'bg-content1'
+            )}
           >
             <CardBody className="relative gap-5 p-5">
-              <div
-                className={cn(
-                  'absolute inset-0 bg-linear-to-br opacity-90 dark:opacity-100',
-                  stat.accent
-                )}
-              />
+              {'accent' in stat && (
+                <div className={cn('absolute inset-0 bg-linear-to-br opacity-90 dark:opacity-100', stat.accent)} />
+              )}
               <div className="relative flex items-start justify-between gap-4">
                 <div>
                   <div className="text-default-500 text-sm">{stat.label}</div>
@@ -368,12 +371,9 @@ export default function CmsHomePage(props: CmsHomePageProps) {
                   aria-label="标签图标覆盖率"
                   value={iconCoveragePercent}
                   classNames={{
-                    indicator: cn(
-                      'bg-linear-to-r',
-                      missingIconCount
-                        ? 'from-amber-400 via-orange-400 to-rose-400'
-                        : 'from-emerald-400 via-teal-400 to-cyan-400'
-                    ),
+                    indicator: missingIconCount
+                      ? (isAdmin ? 'bg-linear-to-r from-amber-400 via-orange-400 to-rose-400' : 'bg-warning')
+                      : (isAdmin ? 'bg-linear-to-r from-emerald-400 via-teal-400 to-cyan-400' : 'bg-success'),
                     track: 'bg-default-200/70 dark:bg-default-100/10 h-1.5 min-h-1.5',
                   }}
                 />

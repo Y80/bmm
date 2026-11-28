@@ -26,12 +26,14 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
+  Tab,
+  Tabs,
 } from '@heroui/react'
 import { useSetState } from 'ahooks'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 
 type ReadLaterItem = SelectUserReadLaterItem
 type Status = ReadLaterItem['status']
@@ -74,23 +76,6 @@ export default function ClientPage(props: ClientPageProps) {
     unreadItems: props.initialUnreadItems,
     readItems: props.initialReadItems,
   })
-
-  const items = activeStatus === 'unread' ? state.unreadItems : state.readItems
-  const filteredItems = useMemo(() => {
-    const keyword = searchKeyword.trim().toLowerCase()
-    if (!keyword) return items
-    return items.filter((item) => {
-      const host = getArticleHost(item.url)
-      return [item.title, item.summary, host].some((text) => text.toLowerCase().includes(keyword))
-    })
-  }, [items, searchKeyword])
-  const stats = useMemo(
-    () => ({
-      unread: state.unreadItems.length,
-      read: state.readItems.length,
-    }),
-    [state.readItems.length, state.unreadItems.length]
-  )
 
   async function handleCreate() {
     const nextUrl = inputUrl.trim()
@@ -147,75 +132,123 @@ export default function ClientPage(props: ClientPageProps) {
     }))
   }
 
+  function renderStatusPanel(status: Status, items: ReadLaterItem[]) {
+    const keyword = searchKeyword.trim().toLowerCase()
+    const filteredItems = keyword ? items.filter((item) => {
+      const host = getArticleHost(item.url)
+      return [item.title, item.summary, host].some((text) => text.toLowerCase().includes(keyword))
+    }) : items
+
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-default-500 text-sm leading-6">{STATUS_TIPS[status]}</p>
+
+        {filteredItems.length ? (
+          <div className="grid gap-4">
+            {filteredItems.map((item) => (
+              <ReadLaterCard
+                key={item.id}
+                item={item}
+                onDelete={() => handleDelete(item)}
+                onMarkRead={item.status === 'unread' ? () => handleMarkRead(item) : undefined}
+                onUpdate={handleUpdate}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card
+            shadow="none"
+            className="border-divider/60 dark:bg-content1/54 border bg-white/50 backdrop-blur-xl"
+          >
+            <CardBody className="flex min-h-52 items-center justify-center text-center">
+              <div>
+                <ClientIcon
+                  icon={status === 'unread' ? IconNames.Tabler.READING : IconNames.Tabler.CHECK}
+                  className="text-default-300 mx-auto text-5xl"
+                />
+                <p className="text-default-500 mt-4 text-sm">
+                  {items.length
+                    ? '没有匹配的文章'
+                    : status === 'unread'
+                      ? '暂无未读内容'
+                      : '暂无已读内容'}
+                </p>
+              </div>
+            </CardBody>
+          </Card>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <Card
         shadow="none"
-        className="border-divider/60 dark:bg-content1/62 overflow-hidden border bg-white/58 backdrop-blur-xl"
+        className="border-divider/60 bg-content1 border"
       >
-        <CardBody className="relative p-0">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.16),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.12),transparent_34%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.16),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(34,211,238,0.12),transparent_34%)]" />
-          <div className="relative px-5 py-6 sm:px-7">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl">
-                <div className="text-default-500 flex items-center gap-2 text-xs font-medium tracking-[0.24em] uppercase">
-                  <span className="size-1.5 rounded-full bg-amber-400" />
-                  Read Later
-                </div>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">稍后阅读</h1>
-                <p className="text-default-600 mt-2 text-sm leading-6">
-                  输入文章 URL，自动提炼标题、摘要和预计阅读用时。
-                </p>
+        <CardBody className="px-5 py-6 sm:px-7">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="text-default-500 flex items-center gap-2 text-xs font-medium tracking-[0.24em] uppercase">
+                <span className="size-1.5 rounded-full bg-amber-400" />
+                Read Later
               </div>
-
-              <form className="flex w-full gap-2 lg:max-w-xl" onSubmit={(e) => { e.preventDefault(); handleCreate() }}>
-                <input
-                  aria-label="稍后阅读 URL"
-                  placeholder="https://example.com/article"
-                  value={inputUrl}
-                  onChange={(e) => setInputUrl(e.target.value)}
-                  className="border-divider/70 h-10 min-w-0 flex-1 rounded-xl border bg-white/70 px-3 text-sm outline-hidden transition focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 dark:bg-white/6"
-                />
-                <ReButton
-                  type="button"
-                  isDisabled={!inputUrl.trim()}
-                  color="primary"
-                  onPress={handleCreate}
-                  className="h-10 shrink-0 rounded-xl px-5"
-                >
-                  <span className={IconNames.Tabler.PLUS} />
-                  <span>添加</span>
-                </ReButton>
-              </form>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">稍后阅读</h1>
+              <p className="text-default-600 mt-2 text-sm leading-6">
+                输入文章 URL，自动提炼标题、摘要和预计阅读用时。
+              </p>
             </div>
+
+            <form className="flex w-full gap-2 lg:max-w-xl" onSubmit={(e) => { e.preventDefault(); handleCreate() }}>
+              <input
+                aria-label="稍后阅读 URL"
+                placeholder="https://example.com/article"
+                value={inputUrl}
+                onChange={(e) => setInputUrl(e.target.value)}
+                className="border-divider/70 h-10 min-w-0 flex-1 rounded-xl border bg-white/70 px-3 text-sm outline-hidden transition focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20 dark:bg-white/6"
+              />
+              <ReButton
+                type="button"
+                isDisabled={!inputUrl.trim()}
+                color="primary"
+                onPress={handleCreate}
+                className="h-10 shrink-0 rounded-xl px-5"
+              >
+                <span className={IconNames.Tabler.PLUS} />
+                <span>添加</span>
+              </ReButton>
+            </form>
           </div>
         </CardBody>
       </Card>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="border-divider/60 dark:bg-content1/62 flex w-fit rounded-2xl border bg-white/58 p-1 backdrop-blur-xl">
+      <div className="grid items-center gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+        <Tabs
+          aria-label="阅读状态"
+          selectedKey={activeStatus}
+          onSelectionChange={(key) => setActiveStatus(key === 'read' ? 'read' : 'unread')}
+          classNames={{ base: 'order-1 justify-self-start', panel: 'order-3 p-0 sm:col-span-2' }}
+        >
           {[
-            { key: 'unread' as const, label: '未读', count: stats.unread },
-            { key: 'read' as const, label: '已读', count: stats.read },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setActiveStatus(item.key)}
-              className={cn(
-                'flex h-9 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm transition-colors',
-                activeStatus === item.key
-                  ? 'bg-foreground text-background hover:bg-foreground/90'
-                  : 'text-default-600 hover:bg-default-100/80 hover:text-foreground dark:hover:bg-white/8'
+            { status: 'unread' as const, label: '未读', items: state.unreadItems },
+            { status: 'read' as const, label: '已读', items: state.readItems },
+          ].map(({ status, label, items }) => (
+            <Tab
+              key={status}
+              title={(
+                <span className="flex items-center gap-2">
+                  {label}
+                  <span className="text-default-500 tabular-nums">{items.length}</span>
+                </span>
               )}
             >
-              {item.label}
-              <span className="opacity-70">{item.count}</span>
-            </button>
+              {renderStatusPanel(status, items)}
+            </Tab>
           ))}
-        </div>
+        </Tabs>
 
-        <label className="border-divider/60 dark:bg-content1/62 flex h-11 w-full items-center gap-2 rounded-2xl border bg-white/58 px-3 text-sm backdrop-blur-xl transition focus-within:border-sky-500/40 focus-within:ring-2 focus-within:ring-sky-500/14 sm:max-w-80">
+        <label className="border-divider/60 dark:bg-content1/62 order-2 flex h-11 w-full items-center gap-2 rounded-2xl border bg-white/58 px-3 text-sm backdrop-blur-xl transition focus-within:border-sky-500/40 focus-within:ring-2 focus-within:ring-sky-500/14 sm:max-w-80 sm:justify-self-end">
           <span className={cn(IconNames.Tabler.SEARCH, 'text-default-400 shrink-0 text-lg')} />
           <input
             type="search"
@@ -227,43 +260,6 @@ export default function ClientPage(props: ClientPageProps) {
           />
         </label>
       </div>
-
-      <p className="text-default-500 text-sm leading-6">{STATUS_TIPS[activeStatus]}</p>
-
-      {filteredItems.length ? (
-        <div className="grid gap-4">
-          {filteredItems.map((item) => (
-            <ReadLaterCard
-              key={item.id}
-              item={item}
-              onDelete={() => handleDelete(item)}
-              onMarkRead={item.status === 'unread' ? () => handleMarkRead(item) : undefined}
-              onUpdate={handleUpdate}
-            />
-          ))}
-        </div>
-      ) : (
-        <Card
-          shadow="none"
-          className="border-divider/60 dark:bg-content1/54 border bg-white/50 backdrop-blur-xl"
-        >
-          <CardBody className="flex min-h-52 items-center justify-center text-center">
-            <div>
-              <ClientIcon
-                icon={activeStatus === 'unread' ? IconNames.Tabler.READING : IconNames.Tabler.CHECK}
-                className="text-default-300 mx-auto text-5xl"
-              />
-              <p className="text-default-500 mt-4 text-sm">
-                {items.length
-                  ? '没有匹配的文章'
-                  : activeStatus === 'unread'
-                    ? '暂无未读内容'
-                    : '暂无已读内容'}
-              </p>
-            </div>
-          </CardBody>
-        </Card>
-      )}
     </div>
   )
 }
@@ -425,14 +421,14 @@ function ReadLaterEditButton(props: {
     summary: props.item.summary,
   })
 
-  useEffect(() => {
-    if (!isOpen) return
+  function handleOpen() {
     setForm({
       icon: props.item.icon || '',
       title: props.item.title,
       summary: props.item.summary,
     })
-  }, [isOpen, props.item.icon, props.item.summary, props.item.title])
+    setIsOpen(true)
+  }
 
   async function handleSave() {
     const res = await runAction(
@@ -456,7 +452,7 @@ function ReadLaterEditButton(props: {
         isIconOnly
         tooltip="编辑"
         aria-label="编辑"
-        onPress={() => setIsOpen(true)}
+        onPress={handleOpen}
         className="size-9 min-w-9"
       >
         <span className={cn(IconNames.Tabler.EDIT, 'text-lg')} />

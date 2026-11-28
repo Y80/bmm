@@ -6,13 +6,13 @@ export default function BookmarkContainer({ children }: PropsWithChildren) {
   const { bookmarks } = useHomePageContext()
 
   useLayoutEffect(() => {
-    if (!divRef.current) return
-    setTimeout(() => {
-      divRef.current!.classList.add('transition-all')
-      divRef.current!.classList.add('opacity-100!')
-      divRef.current!.classList.add('translate-y-0!')
-      divRef.current!.style.translate = '0'
+    const grid = divRef.current
+    if (!grid) return
+    const timer = setTimeout(() => {
+      grid.classList.add('transition-all', 'opacity-100!', 'translate-y-0!')
+      grid.style.translate = '0'
     }, 10)
+    return () => clearTimeout(timer)
   }, [bookmarks])
 
   return (

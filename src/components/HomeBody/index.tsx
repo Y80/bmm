@@ -2,11 +2,11 @@
 
 import { useIsClient, usePageUtil } from '@/hooks'
 import { Assets, PageRoutes } from '@cfg'
-import { Divider } from '@heroui/react'
+import { cn, Divider } from '@heroui/react'
 import { useSetState } from 'ahooks'
 import Image from 'next/image'
-import { useParams, usePathname } from 'next/navigation'
-import { ReactNode, useEffect, useMemo } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo } from 'react'
 import Banner from './components/Banner'
 import BookmarkCard from './components/BookmarkCard'
 import BookmarkContainer from './components/BookmarkContainer'
@@ -19,18 +19,17 @@ interface Props {
   bookmarks: SelectBookmark[]
   totalBookmarks: number
   searchedTotalBookmarks?: number
-  header?: ReactNode
+  hasMore?: boolean
 }
 
 export default function HomeBody(props: Props) {
   const pathname = usePathname()
-  const params = useParams()
+  const searchParams = useSearchParams()
   const isClient = useIsClient()
   const isUserSpace = usePageUtil().isUserSpace
   const [state, setState] = useSetState({
     bookmarks: props.bookmarks || [],
-    selectedTags: [] as SelectTag[],
-    hasMore: null as boolean | null,
+    hasMore: props.hasMore ?? null,
   })
 
   useEffect(() => {
@@ -42,18 +41,9 @@ export default function HomeBody(props: Props) {
     setState({ bookmarks })
   }, [props.bookmarks, setState])
 
-  // 根据 slug 更新 selectedTags
-  useEffect(() => {
-    const slug = decodeURIComponent(params.slug as string)
-    const selectedTags = slug
-      .split('+')
-      .map((tagName) => props.tags.find((tag) => tag.name === tagName))
-      .filter(Boolean) as SelectTag[]
-    setState({ selectedTags })
-  }, [params.slug, props.tags, setState])
-
   const bookmarks = state.bookmarks
-  const isSearchPage = pathname === (isUserSpace ? PageRoutes.User : PageRoutes.Public).SEARCH
+  const routes = isUserSpace ? PageRoutes.User : PageRoutes.Public
+  const isSearchPage = pathname === routes.SEARCH
 
   const homeBodyCtx = useMemo<HomeBodyContext>(() => {
     return {
@@ -71,16 +61,20 @@ export default function HomeBody(props: Props) {
     }, null)
   }, [props.bookmarks, props.tags])
 
-  const showEnd = isClient && !!bookmarks.length && state.hasMore === false
+  const showEnd = isClient && !!bookmarks.length && state.hasMore === false && pathname !== routes.RANDOM
 
   return (
     <HomeBodyProvider value={homeBodyCtx}>
-      <aside className="max-xs:hidden fixed top-[calc(5.5rem-0.5px)] bottom-4 w-60 pl-4">
-        <TagPicker />
-      </aside>
-      <div className="xs:ml-60">
-        <div className="xs:px-6 xs:pb-14 flex flex-col px-4 pb-12">
-          {props.header}
+      <div className={isUserSpace ? 'sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-4' : undefined}>
+        <aside
+          aria-label="标签池"
+          className={isUserSpace
+            ? 'sm:sticky sm:top-4 sm:block sm:h-[calc(100dvh-2rem)] hidden'
+            : 'max-xs:hidden fixed top-[calc(5.5rem-0.5px)] bottom-4 w-60 pl-4'}
+        >
+          <TagPicker />
+        </aside>
+        <div className={cn('flex min-w-0 flex-col pb-12', !isUserSpace && 'xs:ml-60 xs:px-6 xs:pb-14 px-4')}>
           <Banner
             tags={props.tags}
             totalBookmarks={props.totalBookmarks}
@@ -107,16 +101,20 @@ export default function HomeBody(props: Props) {
               <Divider orientation="vertical" className="h-3" />
             </div>
           )}
-          <LoadMore
-            key={globalThis.location?.href}
-            onChange={(newData, hasMore) => {
-              const ids = bookmarks.map((item) => item.id)
-              setState({
-                hasMore,
-                bookmarks: bookmarks.concat(newData.filter((item) => !ids.includes(item.id))),
-              })
-            }}
-          />
+          {props.hasMore !== false && (
+            <LoadMore
+              key={pathname + '?' + searchParams.toString()}
+              onChange={(newData, hasMore) => {
+                setState((current) => {
+                  const ids = new Set(current.bookmarks.map((item) => item.id))
+                  return {
+                    hasMore,
+                    bookmarks: current.bookmarks.concat(newData.filter((item) => !ids.has(item.id))),
+                  }
+                })
+              }}
+            />
+          )}
         </div>
       </div>
     </HomeBodyProvider>

@@ -88,6 +88,8 @@ export const IconNames = {
     FOLDER: 'icon-[tabler--folder]',
     FOLDER_OPEN: 'icon-[tabler--folder-open]',
     HOME: 'icon-[tabler--home]',
+    LAYOUT_SIDEBAR_LEFT_COLLAPSE: 'icon-[tabler--layout-sidebar-left-collapse]',
+    LAYOUT_SIDEBAR_LEFT_EXPAND: 'icon-[tabler--layout-sidebar-left-expand]',
     LIST: 'icon-[tabler--list]',
     LOADER: 'icon-[tabler--loader]',
     LOADER_2: 'icon-[tabler--loader-2]',
@@ -201,6 +203,10 @@ export const ADMIN_NAV_LINKS = [
   },
 ]
 
+export const ExternalLinks = {
+  REPO: 'https://github.com/Y80/bmm',
+} as const
+
 export const USER_CMS_NAV_LINKS = [
   {
     label: '控制台概览',
@@ -210,29 +216,12 @@ export const USER_CMS_NAV_LINKS = [
     accent: 'from-amber-300 via-orange-400 to-rose-500',
   },
   {
-    label: '网站首页',
-    href: PageRoutes.INDEX,
-    icon: IconNames.Huge.INTERNET,
-    description: '在新窗口打开站点首页',
-    accent: 'from-cyan-300 via-sky-400 to-blue-500',
-    external: true,
-    separatorBefore: true,
-  },
-  {
     label: '我的书签',
     href: PageRoutes.User.SPACE,
     icon: IconNames.Tabler.BOOKMARK,
-    description: '返回你的书签浏览与搜索空间',
+    description: '浏览个人书签并按标签筛选',
     accent: 'from-slate-300 via-slate-400 to-slate-500',
-    external: true,
-    separatorAfter: true,
-  },
-  {
-    label: '个人资料',
-    href: PageRoutes.User.SETTINGS,
-    icon: IconNames.Huge.SETTINGS,
-    description: '更新昵称、头像与个人资料',
-    accent: 'from-slate-300 via-slate-400 to-slate-500',
+    separatorBefore: true,
   },
   {
     label: '稍后阅读',
@@ -244,9 +233,10 @@ export const USER_CMS_NAV_LINKS = [
   {
     label: '书签列表',
     href: PageRoutes.User.bookmarkSlug('list'),
-    icon: IconNames.Tabler.BOOKMARK,
+    icon: IconNames.Huge.BOOKMARK,
     description: '筛选、排序并维护你的全部书签',
     accent: 'from-sky-400 via-cyan-400 to-blue-500',
+    separatorBefore: true,
   },
   {
     label: '标签列表',
@@ -262,16 +252,29 @@ export const USER_CMS_NAV_LINKS = [
     description: '从浏览器书签文件批量迁移个人内容',
     accent: 'from-violet-400 via-indigo-500 to-blue-600',
   },
+  {
+    label: '网站首页',
+    href: PageRoutes.INDEX,
+    icon: IconNames.Huge.INTERNET,
+    description: '在新标签页打开站点首页',
+    accent: 'from-cyan-300 via-sky-400 to-blue-500',
+    external: true,
+    separatorBefore: true,
+  },
+  {
+    label: '项目地址',
+    href: ExternalLinks.REPO,
+    icon: IconNames.Tabler.BRAND_GITHUB,
+    description: '在新标签页打开项目仓库',
+    accent: 'from-slate-300 via-slate-400 to-slate-500',
+    external: true,
+  },
 ]
 
 export const Assets = {
   BOX_EMPTY_PNG: '/box-empty.png',
   LOGO_SVG: process.env.NEXT_PUBLIC_WEBSITE_LOGO || '/logo.svg',
 }
-
-export const ExternalLinks = {
-  REPO: 'https://github.com/Y80/bmm',
-} as const
 
 /** 默认情况下每页获取的书签个数；出于栅格布局的考虑它应该是 3 4 的公倍数 */
 export const DEFAULT_BOOKMARK_PAGESIZE = 3 * 4 * 20

@@ -1,20 +1,18 @@
 import ReButton from '@/components/re-export/ReButton'
+import SignOutDialog from '@/components/SignOutDialog'
 import { IconNames, PageRoutes } from '@cfg'
-import { Avatar, Divider, Listbox, ListboxItem, ListboxSection, addToast, cn } from '@heroui/react'
-import { signOut, useSession } from 'next-auth/react'
+import { Avatar, Divider, Listbox, ListboxItem, ListboxSection, cn } from '@heroui/react'
+import { useSession } from 'next-auth/react'
+import { useState } from 'react'
 import { IconButtonProps } from './common'
 
 const MENU_ITEM_ICON_CLS = 'text-base translate-y-0.5'
 
-export function NavUser({ isUserSpace }: { isUserSpace: boolean }) {
+export function NavUser() {
   const session = useSession()
+  const [isSignOutOpen, setIsSignOutOpen] = useState(false)
   const user = session.data?.user
   const isAuthenticated = session.status === 'authenticated'
-
-  function handleSignOut() {
-    signOut({ redirectTo: PageRoutes.INDEX })
-    addToast({ title: '已退出登录' })
-  }
 
   if (!isAuthenticated || !user) {
     return (
@@ -31,9 +29,10 @@ export function NavUser({ isUserSpace }: { isUserSpace: boolean }) {
     )
   }
 
-  return (
+  const accountButton = (
     <ReButton
       {...IconButtonProps}
+      aria-label="账户菜单"
       className={cn(IconButtonProps.className, 'hover:bg-transparent dark:hover:bg-transparent')}
       tooltip={{
         adaptMobile: true,
@@ -53,39 +52,13 @@ export function NavUser({ isUserSpace }: { isUserSpace: boolean }) {
             }
           >
             <ListboxSection showDivider>
-              {!isUserSpace ? (
-                <ListboxItem
-                  href={PageRoutes.User.SPACE}
-                  startContent={<span className={cn(IconNames.Tabler.USER, MENU_ITEM_ICON_CLS)} />}
-                >
-                  个人空间
-                </ListboxItem>
-              ) : null}
               <ListboxItem
                 href={PageRoutes.User.INDEX}
-                target="_blank"
-                startContent={
-                  <span className={cn(IconNames.Tabler.DASHBOARD, MENU_ITEM_ICON_CLS)} />
-                }
+                startContent={<span className={cn(IconNames.Tabler.USER, MENU_ITEM_ICON_CLS)} />}
               >
-                <span className="flex w-full items-center justify-between gap-6">
-                  <span>内容管理</span>
-                  <span className={cn(IconNames.Tabler.EXTERNAL_LINK, 'text-default-400 text-sm')} />
-                </span>
+                个人空间
               </ListboxItem>
             </ListboxSection>
-            {isUserSpace ? (
-              <ListboxSection showDivider>
-                <ListboxItem
-                  href={PageRoutes.INDEX}
-                  startContent={
-                    <span className={cn(IconNames.Huge.INTERNET, MENU_ITEM_ICON_CLS)} aria-hidden />
-                  }
-                >
-                  网站首页
-                </ListboxItem>
-              </ListboxSection>
-            ) : null}
             <ListboxSection showDivider hidden={!user.isAdmin} className="max-xs:hidden">
               <ListboxItem
                 href={PageRoutes.Admin.INDEX}
@@ -101,7 +74,7 @@ export function NavUser({ isUserSpace }: { isUserSpace: boolean }) {
               </ListboxItem>
             </ListboxSection>
             <ListboxItem
-              onPress={handleSignOut}
+              onPress={() => setIsSignOutOpen(true)}
               color="danger"
               startContent={<span className={cn(IconNames.Tabler.LOGOUT, MENU_ITEM_ICON_CLS)} />}
             >
@@ -118,5 +91,12 @@ export function NavUser({ isUserSpace }: { isUserSpace: boolean }) {
         showFallback
       />
     </ReButton>
+  )
+
+  return (
+    <>
+      {accountButton}
+      {isSignOutOpen && <SignOutDialog onClose={() => setIsSignOutOpen(false)} />}
+    </>
   )
 }

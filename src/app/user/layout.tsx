@@ -1,10 +1,11 @@
+import CmsLayout from '@/components/CmsLayout'
 import { UserCollectionEditor } from '@/components/CollectionEditor'
 import { UserBookmarkController, UserTagController } from '@/controllers'
 import { auth } from '@/lib/auth'
 import { PageRoutes } from '@cfg'
 import { redirect } from 'next/navigation'
 import { PropsWithChildren } from 'react'
-import UserLayoutShell from './UserLayoutShell'
+import UserBrowseToolbar from './components/UserBrowseToolbar'
 import { UserContextProvider } from './ctx'
 
 export const generateMetadata = async () => {
@@ -32,9 +33,10 @@ export default async function UserLayout(props: PropsWithChildren) {
   return (
     <UserContextProvider tags={tags} totalBookmarks={totalBookmarks}>
       <UserCollectionEditor>
-        <UserLayoutShell>
+        <CmsLayout mode="user">
+          <UserBrowseToolbar />
           {props.children}
-        </UserLayoutShell>
+        </CmsLayout>
       </UserCollectionEditor>
     </UserContextProvider>
   )

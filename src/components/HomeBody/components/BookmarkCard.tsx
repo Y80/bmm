@@ -15,7 +15,7 @@ interface Props extends SelectBookmark {
 
 export default function BookmarkCard(props: Props) {
   const { tags } = useHomePageContext()
-  const { onClickTag } = useOnClickTag({ tags })
+  const { onClickTag, routes } = useOnClickTag({ tags })
   const isMobile = useIsMobile()
 
   const generateLinkTitle = () => {
@@ -95,6 +95,7 @@ export default function BookmarkCard(props: Props) {
               variant="flat"
               as="a"
               {...getTagLinkAttrs(tag)}
+              href={routes.tags([tag.name])}
               onClick={(event) => onClickTag({ tag, event: event as any })}
               className="text-foreground-500 xs:hover:text-foreground-700 h-6 cursor-pointer border-none bg-slate-200/42 px-2 text-xs transition active:opacity-50 dark:bg-neutral-800"
             >

@@ -5,7 +5,6 @@ import { MobileTagPicker } from '@/components/MobileTagPicker'
 import { NavUser } from '@/components/NavUser'
 import ReButton from '@/components/re-export/ReButton'
 import ThemeToggle from '@/components/ThemeToggle'
-import { usePageUtil } from '@/hooks'
 import { getTagLinkAttrs } from '@/utils'
 import { Assets, Background, ExternalLinks, IconNames, PageRoutes, WEBSITE_NAME } from '@cfg'
 import {
@@ -18,9 +17,7 @@ import {
   NavbarMenuToggle,
 } from '@heroui/react'
 import { useSetState } from 'ahooks'
-import { useSession } from 'next-auth/react'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
 import { SearchInput } from './SearchInput'
 
 interface Props {
@@ -30,27 +27,9 @@ interface Props {
 
 export function PublicAndUserNavbar(props: Props) {
   const { totalBookmarks, tags } = props
-  const session = useSession()
-  const pathname = usePathname()
-  const isUserSpace = usePageUtil().isUserSpace
-  const routes = isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const homeHref = isUserSpace ? PageRoutes.User.SPACE : PageRoutes.Public.INDEX
-  const user = session?.data?.user
   const [state, setState] = useSetState({
     isSelectedMenuToggle: false,
   })
-
-  function showSearchInput() {
-    if (!totalBookmarks) return false
-    if (!isUserSpace) return true
-    const userRoutes = PageRoutes.User
-    if (
-      [userRoutes.SPACE, userRoutes.RANDOM, userRoutes.SEARCH].includes(pathname as any) ||
-      pathname.startsWith(userRoutes.tags())
-    ) {
-      return true
-    }
-  }
 
   return (
     <Navbar
@@ -60,25 +39,25 @@ export function PublicAndUserNavbar(props: Props) {
     >
       <NavbarBrand className="xs:basis-60 min-w-fit shrink-0 grow-0 basis-auto">
         <Link
-          href={homeHref}
+          href={PageRoutes.Public.INDEX}
           className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-2xl px-1 py-1.5 no-underline sm:gap-3"
         >
           <div className="relative flex size-10 shrink-0 items-center justify-center rounded-[20px] border border-slate-200/65 bg-white/34 backdrop-blur-md transition-[background-color,transform] duration-150 group-hover:bg-white/48 sm:size-11 sm:rounded-2xl dark:border-neutral-800 dark:bg-neutral-900 dark:backdrop-filter-none dark:group-hover:bg-neutral-800">
             <Image src={Assets.LOGO_SVG} width={24} height={24} alt="logo" priority />
           </div>
           <h3 className="text-foreground max-xs:hidden translate-y-0.5 truncate text-lg font-semibold tracking-tight sm:text-xl">
-            {isUserSpace ? user?.name : WEBSITE_NAME}
+            {WEBSITE_NAME}
           </h3>
         </Link>
       </NavbarBrand>
       <NavbarContent justify="end" className="gap-1.5 sm:gap-2">
-        {showSearchInput() && (
+        {totalBookmarks > 0 && (
           <SearchInput className="max-xs:hidden mr-1 w-[min(36vw,460px)]" />
         )}
         <ReButton
           {...IconButtonProps}
           className={cn(IconButtonProps.className, !totalBookmarks && 'hidden', 'max-xs:hidden')}
-          href={isUserSpace ? PageRoutes.User.RANDOM : PageRoutes.Public.RANDOM}
+          href={PageRoutes.Public.RANDOM}
           tooltip="随便看看"
         >
           <span className={IconNames.Tabler.DICE_3} />
@@ -101,9 +80,9 @@ export function PublicAndUserNavbar(props: Props) {
         >
           <span className={IconNames.Tabler.BRAND_GITHUB} />
         </ReButton>
-        <NavUser isUserSpace={isUserSpace} />
+        <NavUser />
       </NavbarContent>
-      {showSearchInput() && (
+      {totalBookmarks > 0 && (
         <SearchInput
           className="xs:hidden w-[5.75rem] shrink-0"
           compact

@@ -12,6 +12,7 @@ interface Props {
   className?: string
   style?: CSSProperties
   onCloseMenu: () => void
+  allowIntersection?: boolean
 }
 export function MobileTagPicker(props: Props) {
   const { tags } = props
@@ -21,6 +22,7 @@ export function MobileTagPicker(props: Props) {
     filterTagInput: '',
     onlyMain: false,
     inputWrapperCls: '',
+    intersect: false,
     showTags: tags,
   })
 
@@ -51,7 +53,7 @@ export function MobileTagPicker(props: Props) {
   }, [state.onlyMain])
 
   return (
-    <div role="mobile-tag-picker" className="flex h-full flex-col" style={props.style}>
+    <div role="mobile-tag-picker" className={cn('flex h-full min-h-0 flex-col', props.className)} style={props.style}>
       <div className="flex-items-center my-4 shrink-0 gap-1 pr-4">
         <ReInput
           size="sm"
@@ -62,27 +64,43 @@ export function MobileTagPicker(props: Props) {
           onValueChange={(v) => setState({ filterTagInput: v })}
         />
       </div>
-      <div className="grow-0 overflow-auto">
+      {props.allowIntersection && (
+        <Switch
+          size="sm"
+          className="mb-3 shrink-0"
+          isSelected={state.intersect}
+          onValueChange={(intersect) => setState({ intersect })}
+        >
+          多标签交叉筛选
+        </Switch>
+      )}
+      <div className="min-h-0 grow-0 overflow-auto">
         <ScrollShadow
           className="scrollbar-hide flex h-full flex-col gap-2"
           ref={scrollDivRef}
           role={TagPickerBox.SCROLLER_ROLE}
         >
           {state.showTags.map((tag) => (
-            <TagPickerItem key={tag.id} tag={tag} tags={tags} onClick={props.onCloseMenu} />
+            <TagPickerItem
+              key={tag.id}
+              tag={tag}
+              tags={tags}
+              intersect={state.intersect}
+              onClick={state.intersect ? undefined : props.onCloseMenu}
+            />
           ))}
         </ScrollShadow>
       </div>
       {!state.filterTagInput && (
         <div className="flex-items-center h-16 shrink-0 gap-4">
           <Switch
-            key={Number(state.onlyMain)}
+            size="sm"
             isSelected={state.onlyMain}
-            onValueChange={(v) => setState({ onlyMain: v })}
-          />
-          <span className={cn(state.onlyMain ? 'text-foreground-600' : 'text-foreground-400')}>
+            onValueChange={(onlyMain) => setState({ onlyMain })}
+            classNames={{ label: state.onlyMain ? 'text-foreground-600' : 'text-foreground-500' }}
+          >
             仅展示主标签
-          </span>
+          </Switch>
         </div>
       )}
     </div>

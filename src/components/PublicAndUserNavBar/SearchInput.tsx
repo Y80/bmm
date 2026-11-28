@@ -18,8 +18,11 @@ export function SearchInput(props: Props) {
   const searchParams = useSearchParams()
   const isUserSpace = usePageUtil().isUserSpace
   const routes = isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const fallbackHref = isUserSpace ? PageRoutes.User.SPACE : PageRoutes.Public.INDEX
-  const urlKeyword = pathname === routes.SEARCH ? searchParams.get('keyword') || '' : ''
+  const fallbackHref = isUserSpace ? PageRoutes.User.SEARCH : PageRoutes.Public.INDEX
+  const keywords = searchParams.getAll('keyword')
+  const urlKeyword = pathname === routes.SEARCH && keywords.length === 1
+    ? (isUserSpace ? keywords[0].trim() : keywords[0])
+    : ''
   const currentHref = urlKeyword ? routes.search(encodeURIComponent(urlKeyword)) : pathname
   const [state, setState] = useSetState({
     input: urlKeyword,
@@ -82,6 +85,7 @@ export function SearchInput(props: Props) {
 
   return (
     <ReInput
+      aria-label={isUserSpace ? '搜索书签' : isUserSpace ? '搜索书签' : '搜索网站'}
       value={state.input}
       placeholder={
         props.compact
@@ -90,7 +94,7 @@ export function SearchInput(props: Props) {
             : '搜索'
           : state.focusInput
             ? '可根据网站名称、拼音、简介搜索'
-            : '搜索网站'
+            : isUserSpace ? '搜索书签' : '搜索网站'
       }
       fullWidth={false}
       classNames={{

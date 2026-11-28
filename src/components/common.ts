@@ -23,7 +23,8 @@ export const TagPickerBox = {
   },
   getScrollTop: () => Number(localStorage.getItem(TagPickerBox.TOP) || 0),
   saveScrollTop: () => {
-    const scroller = document.querySelector(`div[role="${TagPickerBox.SCROLLER_ROLE}"]`)
+    const scroller = Array.from(document.querySelectorAll(`div[role="${TagPickerBox.SCROLLER_ROLE}"]`))
+      .find((element) => element.getClientRects().length > 0)
     localStorage.setItem(TagPickerBox.TOP, (scroller?.scrollTop || 0).toString())
   },
 }

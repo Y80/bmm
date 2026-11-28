@@ -12,7 +12,7 @@ export default async function Page() {
   const session = await auth()
 
   return (
-    <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-5xl items-center px-5 py-12 sm:px-8 sm:py-20">
+    <section className="mx-auto flex min-h-[calc(100svh-6rem)] w-full max-w-5xl items-center px-5 py-12 sm:px-8 sm:py-20">
       <div className="xs:grid-cols-2 xs:items-center xs:gap-12 grid w-full gap-10 sm:gap-20">
         <div>
           <span

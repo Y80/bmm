@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const res = await UserBookmarkController.random()
-  return <UserHomeBody bookmarks={res.list} />
+  return <UserHomeBody bookmarks={res.list} hasMore={false} />
 }

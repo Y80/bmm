@@ -13,7 +13,7 @@ type OnClickTag = (arg: {
 export function useOnClickTag({ tags }: { tags: SelectTag[] }) {
   const router = useRouter()
   const params = useParams()
-  const isUserSpace = usePageUtil().isUserSpace
+  const routes = usePageUtil().isUserSpace ? PageRoutes.User : PageRoutes.Public
   // 根据 slug 更新 selectedTags
   const selectedTags = useMemo(() => {
     if (!params.slug || Array.isArray(params.slug)) return []
@@ -29,8 +29,7 @@ export function useOnClickTag({ tags }: { tags: SelectTag[] }) {
       event?.stopPropagation()
       event?.preventDefault()
       function toNewPath(tagNames: string[]) {
-        const newPath = (isUserSpace ? PageRoutes.User : PageRoutes.Public).tags(tagNames)
-        router.push(newPath)
+        router.push(routes.tags(tagNames))
       }
       const tagNames = selectedTags.map((t) => t.name)
       if (tagNames.includes(tag.name)) {
@@ -44,8 +43,8 @@ export function useOnClickTag({ tags }: { tags: SelectTag[] }) {
       const finalTagNames = isIntersected ? [...tagNames, tag.name] : [tag.name]
       toNewPath(finalTagNames)
     },
-    [isUserSpace, router, selectedTags]
+    [routes, router, selectedTags]
   )
 
-  return { selectedTags, onClickTag }
+  return { selectedTags, onClickTag, routes }
 }

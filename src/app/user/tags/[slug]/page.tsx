@@ -12,5 +12,5 @@ export default async function Page(props: RSCPageProps) {
   const tagNames = decodeURIComponent((await props.params).slug).split('+')
   const params: z.input<typeof findManyBookmarksSchema> = { tagNames }
   const res = await UserBookmarkController.findMany(findManyBookmarksSchema.parse(params))
-  return <UserHomeBody searchedTotalBookmarks={res.total} bookmarks={res.list} />
+  return <UserHomeBody searchedTotalBookmarks={res.total} bookmarks={res.list} hasMore={res.hasMore} />
 }

@@ -28,9 +28,9 @@ export default function LoadMore(props: Props) {
   const isClient = useIsClient()
   const pageUtil = usePageUtil()
   const routes = pageUtil.isUserSpace ? PageRoutes.User : PageRoutes.Public
-  const enabled =
-    isClient &&
-    (pathname === routes.INDEX || pathname === routes.SEARCH || pathname.startsWith(routes.tags()))
+  const browseIndex = pageUtil.isUserSpace ? PageRoutes.User.SPACE : PageRoutes.Public.INDEX
+  const enabled = isClient &&
+    (pathname === browseIndex || pathname === routes.SEARCH || pathname.startsWith(routes.tags()))
   const [state, setState] = useSetState({
     page: 2, // page=1 的数据在 RSC 中获取
     hasMore: true,
