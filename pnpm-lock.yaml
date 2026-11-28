@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  next-themes@0.4.6:
+    hash: d7cd188b0eb1d1f845dc4c14f722018e6d0ba9f668bf65fc8072655a5e3b2d4f
+    path: patches/next-themes@0.4.6.patch
+
 importers:
 
   .:
@@ -106,7 +111,7 @@ importers:
         version: 5.0.0-beta.32(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(react@19.2.5)
       next-themes:
         specifier: 0.4.6
-        version: 0.4.6(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+        version: 0.4.6(patch_hash=d7cd188b0eb1d1f845dc4c14f722018e6d0ba9f668bf65fc8072655a5e3b2d4f)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       pinyin-pro:
         specifier: ^3.24.2
         version: 3.28.1
@@ -10254,7 +10259,7 @@ snapshots:
       next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       react: 19.2.5
 
-  next-themes@0.4.6(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
+  next-themes@0.4.6(patch_hash=d7cd188b0eb1d1f845dc4c14f722018e6d0ba9f668bf65fc8072655a5e3b2d4f)(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
     dependencies:
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
